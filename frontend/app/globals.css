@@ -1,0 +1,30 @@
+:root { color-scheme: light; --ink:#17231d; --muted:#647069; --line:#dce4df; --paper:#fff; --accent:#176b4c; --accent-dark:#10553b; --soft:#edf6f1; --error:#a33a32; --error-bg:#fff1ef; }
+* { box-sizing:border-box; }
+body { margin:0; color:var(--ink); background:#f5f7f5; font-family:Arial, Helvetica, sans-serif; }
+button, input, textarea, select { font:inherit; }
+.page-shell { width:min(1180px, calc(100% - 32px)); margin:0 auto; padding:64px 0 32px; }
+.hero { max-width:760px; margin-bottom:36px; }
+.hero h1 { margin:8px 0 12px; font-family:Georgia, serif; font-size:clamp(2.4rem, 6vw, 4.6rem); line-height:.98; letter-spacing:-.04em; }
+.hero>p:last-child,.privacy-note,.muted { color:var(--muted); line-height:1.6; }
+.eyebrow { margin:0; color:var(--accent); font-size:.75rem; font-weight:800; letter-spacing:.14em; text-transform:uppercase; }
+.workspace { display:grid; grid-template-columns:minmax(0, 1fr) minmax(0, 1fr); gap:24px; align-items:start; }
+.form-card,.result-card,.empty-card { background:var(--paper); border:1px solid var(--line); border-radius:20px; box-shadow:0 14px 40px rgba(26,47,37,.06); }
+.form-card,.result-card { padding:28px; }
+h2 { margin:6px 0 0; font-size:1.35rem; } h3 { margin:0 0 9px; font-size:.78rem; letter-spacing:.06em; text-transform:uppercase; }
+.field { display:flex; flex-direction:column; gap:8px; margin-top:22px; }
+.field-label { font-weight:700; font-size:.9rem; }
+.control { width:100%; border:1px solid #cbd5cf; border-radius:10px; padding:12px 13px; color:var(--ink); background:white; outline:none; }
+.control:focus { border-color:var(--accent); box-shadow:0 0 0 3px rgba(23,107,76,.12); }.control[aria-invalid="true"] { border-color:var(--error); }
+.textarea { resize:vertical; min-height:156px; line-height:1.5; }.select { appearance:auto; }
+.field-hint,.field-error { min-height:16px; font-size:.78rem; }.field-hint { color:var(--muted); text-align:right; }.field-error,.count-over { color:var(--error); }
+.form-grid { display:grid; grid-template-columns:1fr 1fr; gap:0 16px; }
+.primary-button,.secondary-button { border:0; border-radius:10px; cursor:pointer; font-weight:750; transition:.15s ease; }
+.primary-button { width:100%; margin-top:22px; padding:14px 18px; color:white; background:var(--accent); }.primary-button:hover { background:var(--accent-dark); }.primary-button:disabled { cursor:not-allowed; opacity:.58; }
+.secondary-button { padding:10px 14px; color:var(--accent); background:var(--soft); white-space:nowrap; }
+.error-banner { display:flex; flex-direction:column; gap:3px; margin-top:18px; padding:13px 15px; color:var(--error); background:var(--error-bg); border-radius:10px; font-size:.88rem; }
+.empty-card { min-height:460px; display:flex; flex-direction:column; align-items:center; justify-content:center; padding:44px; text-align:center; color:var(--muted); }.empty-card h2 { color:var(--ink); }.empty-card p { max-width:380px; line-height:1.6; }.empty-icon { font-size:2.2rem; color:var(--accent); }
+.result-heading { display:flex; justify-content:space-between; gap:16px; align-items:center; }.draft-box { margin:24px 0; padding:20px; border-radius:12px; background:var(--soft); white-space:pre-wrap; line-height:1.65; }.draft-box p { margin:0; }.subject { display:flex; flex-direction:column; gap:5px; padding-bottom:14px; margin-bottom:14px; border-bottom:1px solid #cfe0d6; }.subject span { color:var(--muted); font-size:.78rem; text-transform:uppercase; letter-spacing:.08em; }
+.analysis-grid { display:grid; grid-template-columns:1fr 1fr; gap:22px 24px; }.analysis-grid section { min-width:0; }.analysis-grid p,.analysis-grid ul { margin:0; line-height:1.55; font-size:.92rem; }.analysis-grid ul { padding-left:18px; }.analysis-grid li+li { margin-top:5px; }
+.privacy-note { margin:22px 0 0; text-align:center; font-size:.78rem; }
+@media (max-width: 820px) { .page-shell { padding-top:38px; }.workspace { grid-template-columns:1fr; }.empty-card { min-height:300px; } }
+@media (max-width: 520px) { .page-shell { width:min(100% - 20px, 1180px); }.form-card,.result-card { padding:20px; border-radius:15px; }.form-grid,.analysis-grid { grid-template-columns:1fr; }.result-heading { align-items:flex-start; }.hero { margin-bottom:24px; } }

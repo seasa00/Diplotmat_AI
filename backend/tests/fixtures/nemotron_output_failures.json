@@ -1,0 +1,23 @@
+[
+  {
+    "case_id": "late-payment-th",
+    "expected_failure": "unsupported_fact_claim",
+    "sanitized_assistant_content": "{\"draft\":{\"subject\":\"เรื่อง ขอชี้แจงขอบเขตงานและชำระเงินคงค้าง ก่อนดำเนินการแก้ไขเพิ่มเติม\",\"body\":\"ขอแจ้งให้ทราบว่า ทีมงานจะไม่ดำเนินการแก้ไขเพิ่มเติมในช่วงนี้ เนื่องจากขอบเขตงานที่สั่งให้ดำเนินการไม่ชัดเจน และยังไม่ได้รับชำระเงินตามที่ตกลงไว้ กรุณาชี้แจงขอบเขตงานให้ชัดเจน และดำเนินการชำระเงินคงค้างก่อน\"},\"analysis\":{\"emotions\":[\"frustrated\",\"firm\"],\"original_intent\":\"Communicate refusal to continue edits until scope is clarified and payment is received.\",\"facts\":[\"Work scope was ordered without clarity\",\"Payment has not been received\"],\"requested_actions\":[\"Clarify work scope\",\"Pay outstanding amount before further edits\"],\"boundaries\":[\"Will not perform additional edits until scope clarified and payment received\"],\"risk_flags\":[\"aggressive_tone\"]},\"transformation\":{\"preserved_points\":[\"Firm refusal to do further edits\",\"Complaint about unclear work scope\",\"Statement that payment not yet received\"],\"removed_elements\":[\"Accusatory tone\"]},\"warnings\":[]}",
+    "sanitized_corrected_content": "{\"draft\":{\"subject\":\"ขอความชัดเจนเรื่องขอบเขตงานและการชำระเงิน\",\"body\":\"จะไม่ดำเนินการแก้ไขเพิ่มเติม เนื่องจากขอบเขตงานยังไม่ชัดเจนและยังไม่ได้รับชำระเงิน กรุณาชี้แจงขอบเขตงานให้ชัดเจนและชำระเงินก่อน\"},\"analysis\":{\"emotions\":[\"ความหงุดหงิด\"],\"original_intent\":\"หยุดการแก้ไขจนกว่าจะชี้แจงขอบเขตงานและชำระเงิน\",\"facts\":[\"ขอบเขตงานไม่ชัดเจน\",\"ยังไม่ได้รับชำระเงิน\"],\"requested_actions\":[\"ชี้แจงขอบเขตงาน\",\"ชำระเงิน\"],\"boundaries\":[\"จะไม่แก้ไขเพิ่มเติมจนกว่าปัญหาจะได้รับการแก้ไข\"],\"risk_flags\":[]},\"transformation\":{\"preserved_points\":[\"จะไม่แก้ไขเพิ่มเติม\",\"ต้องชี้แจงขอบเขตงาน\",\"ต้องชำระเงิน\"],\"removed_elements\":[\"ถ้อยคำก้าวร้าว\"]},\"warnings\":[]}"
+  },
+  {
+    "case_id": "repeated-revisions-en",
+    "expected_failure": "unsupported_risk_flag",
+    "sanitized_assistant_content": "{\"draft\":{\"subject\":null,\"body\":\"This is the fourth revision due to shifting requirements. I need the final requirements before proceeding with further changes.\"},\"analysis\":{\"emotions\":[\"frustration\",\"exhaustion\"],\"original_intent\":\"Stop the cycle of revisions by obtaining finalized requirements before continuing work.\",\"facts\":[\"This is the fourth revision.\",\"Revisions were caused by changing instructions.\"],\"requested_actions\":[\"Provide final requirements before any more changes are made.\"],\"boundaries\":[\"Will not make further revisions without final requirements.\"],\"risk_flags\":[\"accusatory_language\"]},\"transformation\":{\"preserved_points\":[\"Fourth revision due to changing instructions.\",\"Firm boundary: no more changes until final requirements are provided.\"],\"removed_elements\":[\"Accusatory phrasing caused by changing instructions.\"]},\"warnings\":[]}"
+  },
+  {
+    "case_id": "decline-extra-work-en",
+    "expected_failure": "placeholder_present",
+    "sanitized_assistant_content": "{\"draft\":{\"subject\":\"Regarding Additional Task – Scope Clarification\",\"body\":\"Dear [Manager's Name], Thank you for considering me for the additional task. I must respectfully decline, as the work falls outside the agreed scope. Best regards, [Your Name]\"},\"analysis\":{\"emotions\":[],\"original_intent\":\"Decline the additional work because it is outside the agreed scope.\",\"facts\":[\"The extra task is outside the agreed scope.\"],\"requested_actions\":[\"Decline the additional task.\"],\"boundaries\":[\"Will not take on work outside the agreed scope.\"],\"risk_flags\":[]},\"transformation\":{\"preserved_points\":[\"Clear statement that the extra task is outside the agreed scope.\",\"Firm refusal to take on the additional work.\"],\"removed_elements\":[]},\"warnings\":[]}"
+  },
+  {
+    "case_id": "english-personal-attack",
+    "expected_failure": "unsupported_risk_flag",
+    "sanitized_assistant_content": "{\"draft\":{\"subject\":\"Request for Corrected Invoice\",\"body\":\"Dear Vendor, Please correct the invoice and send the accurate version. Best regards,\"},\"analysis\":{\"emotions\":[\"frustration\",\"anger\"],\"original_intent\":\"Request a corrected invoice\",\"facts\":[\"The invoice is inaccurate and needs correction.\"],\"requested_actions\":[\"Correct the invoice\",\"Send the accurate version\"],\"boundaries\":[],\"risk_flags\":[\"accusatory_language\",\"personal_attack\",\"aggressive_tone\"]},\"transformation\":{\"preserved_points\":[\"Request to correct the invoice and send accurate version\"],\"removed_elements\":[\"Accusatory statement You never listen\",\"Aggressive tone\"]},\"warnings\":[]}"
+  }
+]

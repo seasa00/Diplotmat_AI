@@ -1,0 +1,266 @@
+import json
+import logging
+import re
+from email.utils import parsedate_to_datetime
+from typing import Any
+
+import httpx
+from pydantic import ValidationError
+
+from backend.app.core.exceptions import (
+    ConfigurationError,
+    InvalidModelResponseError,
+    LLMProviderAuthenticationError,
+    LLMProviderError,
+    LLMProviderRateLimitError,
+    LLMProviderTimeoutError,
+    LLMProviderUnavailableError,
+)
+from backend.app.services.llm.base import LLMProvider, T
+
+
+logger = logging.getLogger(__name__)
+
+NEMOTRON_PROMPT_JSON_MODEL = "nvidia/nemotron-3-ultra-550b-a55b:free"
+_COMPLETE_JSON_FENCE = re.compile(
+    r"\A```(?:json)?[ \t]*\r?\n(?P<content>.*)\r?\n```\Z",
+    re.IGNORECASE | re.DOTALL,
+)
+
+
+class OpenRouterProvider(LLMProvider):
+    def __init__(
+        self,
+        *,
+        api_key: str | None,
+        base_url: str = "https://openrouter.ai/api/v1",
+        model: str = "nvidia/nemotron-3-ultra-550b-a55b:free",
+        timeout_seconds: float = 30.0,
+        max_retries: int = 1,
+        client: Any | None = None,
+    ) -> None:
+        if not api_key:
+            raise ConfigurationError("OPENROUTER_API_KEY is required for OpenRouter.")
+        if not base_url:
+            raise ConfigurationError("OPENROUTER_BASE_URL is required for OpenRouter.")
+        if timeout_seconds <= 0:
+            raise ConfigurationError("LLM_TIMEOUT_SECONDS must be positive.")
+
+        self._api_key = api_key
+        self._api_key_present = bool(api_key)
+        self._base_url = base_url.rstrip("/")
+        self._model = model
+        self._timeout_seconds = timeout_seconds
+        self._max_retries = min(max(max_retries, 0), 1)
+        self._last_retry_count = 0
+        self._client = client or httpx.AsyncClient()
+
+    @property
+    def selected_provider(self) -> str:
+        return "openrouter"
+
+    @property
+    def selected_model(self) -> str:
+        return self._model
+
+    @property
+    def last_retry_count(self) -> int:
+        return self._last_retry_count
+
+    async def generate_structured(
+        self,
+        *,
+        system_prompt: str,
+        user_prompt: str,
+        response_model: type[T],
+        retry_allowed: bool = True,
+    ) -> T:
+        self._last_retry_count = 0
+        messages = [
+            {"role": "system", "content": system_prompt},
+            {"role": "user", "content": user_prompt},
+        ]
+        payload: dict[str, Any] = {
+            "model": self._model,
+            "messages": messages,
+        }
+        if self._model == NEMOTRON_PROMPT_JSON_MODEL:
+            messages[0]["content"] = self._prompt_for_json_response(
+                system_prompt, response_model
+            )
+        else:
+            payload.update(
+                {
+                    "response_format": {
+                        "type": "json_schema",
+                        "json_schema": {
+                            "name": "generate_response",
+                            "strict": True,
+                            "schema": response_model.model_json_schema(),
+                        },
+                    },
+                    "provider": {"require_parameters": True},
+                },
+            )
+
+        request_messages = messages
+        retry_limit = self._max_retries if retry_allowed else 0
+        for attempt in range(retry_limit + 1):
+            self._last_retry_count = attempt
+            payload["messages"] = request_messages
+            try:
+                response = await self._client.post(
+                    f"{self._base_url}/chat/completions",
+                    headers={
+                        "Authorization": f"Bearer {self._api_key}",
+                        "Content-Type": "application/json",
+                    },
+                    json=payload,
+                    timeout=self._timeout_seconds,
+                )
+            except httpx.TimeoutException as exc:
+                self._log_failure(type(exc).__name__, None)
+                raise LLMProviderTimeoutError() from exc
+            except httpx.HTTPError as exc:
+                self._log_failure(type(exc).__name__, None)
+                raise LLMProviderError() from exc
+
+            if response.status_code >= 400:
+                retry_after = None
+                if response.status_code == 429:
+                    retry_after = self._validated_retry_after(
+                        response.headers.get("Retry-After")
+                    )
+                mapped_error = self._map_status(
+                    response.status_code, retry_after=retry_after
+                )
+                self._log_failure(type(mapped_error).__name__, response.status_code)
+                raise mapped_error
+
+            content: Any = None
+            try:
+                data = response.json()
+                content = data["choices"][0]["message"]["content"]
+                if not isinstance(content, str):
+                    raise ValueError("OpenRouter response content is not text.")
+                normalized = self._normalize_json_content(content)
+                return response_model.model_validate_json(normalized)
+            except (KeyError, IndexError, TypeError, ValueError, ValidationError) as exc:
+                if attempt == retry_limit:
+                    raise InvalidModelResponseError(
+                        self._invalid_response_reason(exc),
+                        validation_details=self.sanitize_validation_details(exc),
+                    ) from None
+                request_messages = [
+                    *messages,
+                    {"role": "assistant", "content": content if isinstance(content, str) else ""},
+                    {
+                        "role": "user",
+                        "content": self.build_correction_prompt(response_model, exc),
+                    },
+                ]
+
+        raise InvalidModelResponseError()  # pragma: no cover
+
+    @staticmethod
+    def _invalid_response_reason(exc: Exception) -> str:
+        if isinstance(exc, ValidationError):
+            if any(error.get("type") == "json_invalid" for error in exc.errors()):
+                return "malformed_json"
+            return "schema_validation_failed"
+        return "schema_validation_failed"
+
+    @staticmethod
+    def _normalize_json_content(content: str) -> str:
+        normalized = content.strip().removeprefix("\ufeff").strip()
+        match = _COMPLETE_JSON_FENCE.fullmatch(normalized)
+        if match:
+            normalized = match.group("content").strip()
+        return normalized
+
+    @staticmethod
+    def build_correction_prompt(
+        response_model: type[T], validation_error: Exception
+    ) -> str:
+        schema = json.dumps(
+            response_model.model_json_schema(), ensure_ascii=False, separators=(",", ":")
+        )
+        details = OpenRouterProvider.sanitize_validation_details(validation_error)
+        error = json.dumps(details, ensure_ascii=True, separators=(",", ":"))
+        return (
+            "Your previous response was invalid. Return corrected JSON only, with no "
+            "Markdown fence or surrounding prose. Do not add or invent field values. "
+            "Do not imply a prior agreement or discussion, including 'as agreed', "
+            "'ตามข้อตกลง', or 'ตามที่ตกลงไว้', unless the "
+            "source explicitly states it. "
+            f"JSON Schema: {schema}\nValidation error: {error}"
+        )
+
+    @staticmethod
+    def sanitize_validation_details(
+        validation_error: Exception,
+    ) -> tuple[dict[str, str], ...]:
+        """Retain only field-level schema metadata; never retain rejected values."""
+        if not isinstance(validation_error, ValidationError):
+            return ()
+        details: list[dict[str, str]] = []
+        for error in validation_error.errors(include_input=False, include_url=False):
+            error_type = str(error.get("type", "validation_error"))
+            if error_type == "missing":
+                issue = "missing"
+            elif error_type == "extra_forbidden":
+                issue = "extra"
+            else:
+                issue = "invalid"
+            path = ".".join(str(part) for part in error.get("loc", ())) or "$"
+            details.append({"field_path": path, "error_type": error_type, "issue": issue})
+        return tuple(details)
+
+    @staticmethod
+    def _prompt_for_json_response(
+        system_prompt: str, response_model: type[T]
+    ) -> str:
+        schema = json.dumps(
+            response_model.model_json_schema(), ensure_ascii=False, separators=(",", ":")
+        )
+        return (
+            f"{system_prompt}\n\n"
+            "Return only one valid JSON object. Do not use Markdown code fences or "
+            "include prose before or after the JSON. The JSON must conform exactly "
+            f"to this schema: {schema}"
+        )
+
+    @staticmethod
+    def _validated_retry_after(value: str | None) -> str | None:
+        if value is None:
+            return None
+        normalized = value.strip()
+        if normalized.isdigit():
+            return str(int(normalized))
+        try:
+            parsedate_to_datetime(normalized)
+        except (TypeError, ValueError, OverflowError):
+            return None
+        return normalized
+
+    @staticmethod
+    def _map_status(
+        status_code: int, *, retry_after: str | None = None
+    ) -> LLMProviderError:
+        if status_code in (401, 403):
+            return LLMProviderAuthenticationError()
+        if status_code == 429:
+            return LLMProviderRateLimitError(retry_after=retry_after)
+        if status_code >= 500:
+            return LLMProviderUnavailableError()
+        return LLMProviderError()
+
+    def _log_failure(self, exception_type: str, provider_status: int | None) -> None:
+        logger.error(
+            "OpenRouter request failed: exception_type=%s provider_status=%s "
+            "selected_model=%s api_key_present=%s",
+            exception_type,
+            provider_status,
+            self._model,
+            self._api_key_present,
+        )

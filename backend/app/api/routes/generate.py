@@ -1,0 +1,24 @@
+from typing import Annotated
+
+from fastapi import APIRouter, Depends
+
+from backend.app.models.requests import GenerateRequest
+from backend.app.models.responses import GenerateResponse
+from backend.app.services.generation_service import GenerationService
+from backend.app.services.llm.factory import create_llm_provider
+
+
+router = APIRouter()
+_generation_service = GenerationService(create_llm_provider())
+
+
+def get_generation_service() -> GenerationService:
+    return _generation_service
+
+
+@router.post("/generate", response_model=GenerateResponse)
+async def generate_message(
+    request: GenerateRequest,
+    service: Annotated[GenerationService, Depends(get_generation_service)],
+) -> GenerateResponse:
+    return await service.generate(request)

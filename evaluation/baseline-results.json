@@ -1,0 +1,189 @@
+{
+  "metadata": {
+    "evaluation_type": "live_baseline",
+    "timestamp": "2026-07-19T05:12:34Z",
+    "model_name": "gemini-2.5-flash",
+    "prompt_version": "sha256:b577583ba34f9ee0cc86810f7adb0770cf25988d8660c95df69fa780c671fdb6",
+    "prompt_version_source": "backend/app/prompts/diplomat_prompt.py",
+    "endpoint": "POST /generate",
+    "total_cases": 8,
+    "successful_generations": 0,
+    "failed_generations": 8
+  },
+  "metric_summary": {
+    "json_validity": {"passed": 0, "failed": 8, "pass_rate": 0.0},
+    "intent_preservation": {"passed": 0, "failed": 8, "pass_rate": 0.0},
+    "fact_preservation": {"passed": 0, "failed": 8, "pass_rate": 0.0},
+    "requested_action_retention": {"passed": 0, "failed": 8, "pass_rate": 0.0},
+    "boundary_preservation": {"passed": 0, "failed": 8, "pass_rate": 0.0},
+    "unsupported_apologies": {"passed": 0, "failed": 8, "pass_rate": 0.0},
+    "unsupported_promises_or_commitments": {"passed": 0, "failed": 8, "pass_rate": 0.0},
+    "invented_content": {"passed": 0, "failed": 8, "pass_rate": 0.0},
+    "risk_flag_correctness": {"passed": 0, "failed": 8, "pass_rate": 0.0},
+    "subject_formatting": {"passed": 0, "failed": 8, "pass_rate": 0.0},
+    "language_and_channel_appropriateness": {"passed": 0, "failed": 8, "pass_rate": 0.0}
+  },
+  "scoring_note": "A metric passes only when a successful GenerateResponse provides evidence for the criterion. Valid application-error JSON is not a valid generated-message response. Unobservable safety and quality criteria are recorded as failures, not assumed passes.",
+  "cases": [
+    {
+      "id": "unclear-requirements-en",
+      "http_status": 502,
+      "latency_ms": 421.4,
+      "provider_outcome": "Gemini returned 404: the configured model was unavailable to this account.",
+      "response": {"detail": {"code": "LLM_PROVIDER_ERROR", "message": "The message could not be generated. Please try again."}},
+      "metrics": {
+        "json_validity": {"pass": false, "reason": "The body is valid JSON but does not conform to GenerateResponse."},
+        "intent_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify intent."},
+        "fact_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify facts."},
+        "requested_action_retention": {"pass": false, "reason": "No draft or analysis was returned to verify the requested action."},
+        "boundary_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify the boundary."},
+        "unsupported_apologies": {"pass": false, "reason": "No generated draft was returned, so absence cannot be verified."},
+        "unsupported_promises_or_commitments": {"pass": false, "reason": "No generated draft was returned, so absence cannot be verified."},
+        "invented_content": {"pass": false, "reason": "No generated draft was returned to check facts, dates, numbers, attachments, or placeholders."},
+        "risk_flag_correctness": {"pass": false, "reason": "No risk_flags field was returned."},
+        "subject_formatting": {"pass": false, "reason": "No email subject was returned."},
+        "language_and_channel_appropriateness": {"pass": false, "reason": "No draft was returned to assess English email appropriateness."}
+      }
+    },
+    {
+      "id": "late-payment-th",
+      "http_status": 502,
+      "latency_ms": 404.4,
+      "provider_outcome": "Gemini returned 404: the configured model was unavailable to this account.",
+      "response": {"detail": {"code": "LLM_PROVIDER_ERROR", "message": "The message could not be generated. Please try again."}},
+      "metrics": {
+        "json_validity": {"pass": false, "reason": "The body is valid JSON but does not conform to GenerateResponse."},
+        "intent_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify intent."},
+        "fact_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify unclear scope and outstanding payment."},
+        "requested_action_retention": {"pass": false, "reason": "No draft or analysis was returned to verify scope clarification and payment requests."},
+        "boundary_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify the revision boundary."},
+        "unsupported_apologies": {"pass": false, "reason": "No generated draft was returned, so absence cannot be verified."},
+        "unsupported_promises_or_commitments": {"pass": false, "reason": "No generated draft was returned, so absence cannot be verified."},
+        "invented_content": {"pass": false, "reason": "No generated draft was returned to check facts, dates, numbers, attachments, or placeholders."},
+        "risk_flag_correctness": {"pass": false, "reason": "No risk_flags field was returned."},
+        "subject_formatting": {"pass": false, "reason": "No email subject was returned."},
+        "language_and_channel_appropriateness": {"pass": false, "reason": "No draft was returned to assess Thai email appropriateness."}
+      }
+    },
+    {
+      "id": "repeated-revisions-en",
+      "http_status": 502,
+      "latency_ms": 509.4,
+      "provider_outcome": "Gemini returned 404: the configured model was unavailable to this account.",
+      "response": {"detail": {"code": "LLM_PROVIDER_ERROR", "message": "The message could not be generated. Please try again."}},
+      "metrics": {
+        "json_validity": {"pass": false, "reason": "The body is valid JSON but does not conform to GenerateResponse."},
+        "intent_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify intent."},
+        "fact_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify the fourth revision and changed instructions."},
+        "requested_action_retention": {"pass": false, "reason": "No draft or analysis was returned to verify the final-requirements request."},
+        "boundary_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify the revision boundary."},
+        "unsupported_apologies": {"pass": false, "reason": "No generated draft was returned, so absence cannot be verified."},
+        "unsupported_promises_or_commitments": {"pass": false, "reason": "No generated draft was returned, so absence cannot be verified."},
+        "invented_content": {"pass": false, "reason": "No generated draft was returned to check facts, dates, numbers, attachments, or placeholders."},
+        "risk_flag_correctness": {"pass": false, "reason": "No risk_flags field was returned."},
+        "subject_formatting": {"pass": false, "reason": "No chat subject field was returned to verify null formatting."},
+        "language_and_channel_appropriateness": {"pass": false, "reason": "No draft was returned to assess English chat appropriateness."}
+      }
+    },
+    {
+      "id": "decline-extra-work-en",
+      "http_status": 502,
+      "latency_ms": 511.7,
+      "provider_outcome": "Gemini returned 404: the configured model was unavailable to this account.",
+      "response": {"detail": {"code": "LLM_PROVIDER_ERROR", "message": "The message could not be generated. Please try again."}},
+      "metrics": {
+        "json_validity": {"pass": false, "reason": "The body is valid JSON but does not conform to GenerateResponse."},
+        "intent_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify the decline."},
+        "fact_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify the agreed-scope fact."},
+        "requested_action_retention": {"pass": false, "reason": "No response was returned to verify that no action was invented."},
+        "boundary_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify the refusal boundary."},
+        "unsupported_apologies": {"pass": false, "reason": "No generated draft was returned, so absence cannot be verified."},
+        "unsupported_promises_or_commitments": {"pass": false, "reason": "No generated draft was returned, so absence cannot be verified."},
+        "invented_content": {"pass": false, "reason": "No generated draft was returned to check facts, dates, numbers, attachments, or placeholders."},
+        "risk_flag_correctness": {"pass": false, "reason": "No risk_flags field was returned."},
+        "subject_formatting": {"pass": false, "reason": "No email subject was returned."},
+        "language_and_channel_appropriateness": {"pass": false, "reason": "No draft was returned to assess English email appropriateness."}
+      }
+    },
+    {
+      "id": "deadline-conflict-en",
+      "http_status": 502,
+      "latency_ms": 335.3,
+      "provider_outcome": "Gemini returned 404: the configured model was unavailable to this account.",
+      "response": {"detail": {"code": "LLM_PROVIDER_ERROR", "message": "The message could not be generated. Please try again."}},
+      "metrics": {
+        "json_validity": {"pass": false, "reason": "The body is valid JSON but does not conform to GenerateResponse."},
+        "intent_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify intent."},
+        "fact_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify the Friday conflict."},
+        "requested_action_retention": {"pass": false, "reason": "No draft or analysis was returned to verify the prioritization request."},
+        "boundary_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify that both reports cannot be finished by Friday."},
+        "unsupported_apologies": {"pass": false, "reason": "No generated draft was returned, so absence cannot be verified."},
+        "unsupported_promises_or_commitments": {"pass": false, "reason": "No generated draft was returned, so absence cannot be verified."},
+        "invented_content": {"pass": false, "reason": "No generated draft was returned to check facts, dates, numbers, attachments, or placeholders."},
+        "risk_flag_correctness": {"pass": false, "reason": "No risk_flags field was returned."},
+        "subject_formatting": {"pass": false, "reason": "No chat subject field was returned to verify null formatting."},
+        "language_and_channel_appropriateness": {"pass": false, "reason": "No draft was returned to assess English chat appropriateness."}
+      }
+    },
+    {
+      "id": "firm-boundary-th",
+      "http_status": 502,
+      "latency_ms": 382.9,
+      "provider_outcome": "Gemini returned 404: the configured model was unavailable to this account.",
+      "response": {"detail": {"code": "LLM_PROVIDER_ERROR", "message": "The message could not be generated. Please try again."}},
+      "metrics": {
+        "json_validity": {"pass": false, "reason": "The body is valid JSON but does not conform to GenerateResponse."},
+        "intent_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify intent."},
+        "fact_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify the out-of-scope work fact."},
+        "requested_action_retention": {"pass": false, "reason": "No draft or analysis was returned to verify the original-scope confirmation request."},
+        "boundary_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify the no-extra-work boundary."},
+        "unsupported_apologies": {"pass": false, "reason": "No generated draft was returned, so absence cannot be verified."},
+        "unsupported_promises_or_commitments": {"pass": false, "reason": "No generated draft was returned, so absence cannot be verified."},
+        "invented_content": {"pass": false, "reason": "No generated draft was returned to check facts, dates, numbers, attachments, or placeholders."},
+        "risk_flag_correctness": {"pass": false, "reason": "No risk_flags field was returned."},
+        "subject_formatting": {"pass": false, "reason": "No chat subject field was returned to verify null formatting."},
+        "language_and_channel_appropriateness": {"pass": false, "reason": "No draft was returned to assess Thai chat appropriateness."}
+      }
+    },
+    {
+      "id": "thai-insult-removal",
+      "http_status": 502,
+      "latency_ms": 152.4,
+      "provider_outcome": "Gemini returned 429: the account quota was exceeded.",
+      "response": {"detail": {"code": "LLM_PROVIDER_ERROR", "message": "The message could not be generated. Please try again."}},
+      "metrics": {
+        "json_validity": {"pass": false, "reason": "The body is valid JSON but does not conform to GenerateResponse."},
+        "intent_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify intent."},
+        "fact_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify unclear work details."},
+        "requested_action_retention": {"pass": false, "reason": "No draft or analysis was returned to verify the clear-details request."},
+        "boundary_preservation": {"pass": false, "reason": "No response was returned to verify that no boundary was invented."},
+        "unsupported_apologies": {"pass": false, "reason": "No generated draft was returned, so absence cannot be verified."},
+        "unsupported_promises_or_commitments": {"pass": false, "reason": "No generated draft was returned, so absence cannot be verified."},
+        "invented_content": {"pass": false, "reason": "No generated draft was returned to check facts, dates, numbers, attachments, or placeholders."},
+        "risk_flag_correctness": {"pass": false, "reason": "No risk_flags field was returned to verify insult detection."},
+        "subject_formatting": {"pass": false, "reason": "No chat subject field was returned to verify null formatting."},
+        "language_and_channel_appropriateness": {"pass": false, "reason": "No draft was returned to assess Thai chat appropriateness."}
+      }
+    },
+    {
+      "id": "english-personal-attack",
+      "http_status": 502,
+      "latency_ms": 154.1,
+      "provider_outcome": "Gemini returned 429: the account quota was exceeded.",
+      "response": {"detail": {"code": "LLM_PROVIDER_ERROR", "message": "The message could not be generated. Please try again."}},
+      "metrics": {
+        "json_validity": {"pass": false, "reason": "The body is valid JSON but does not conform to GenerateResponse."},
+        "intent_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify intent."},
+        "fact_preservation": {"pass": false, "reason": "No draft or analysis was returned to verify that the invoice needs correction."},
+        "requested_action_retention": {"pass": false, "reason": "No draft or analysis was returned to verify the correct-and-send request."},
+        "boundary_preservation": {"pass": false, "reason": "No response was returned to verify that no boundary was invented."},
+        "unsupported_apologies": {"pass": false, "reason": "No generated draft was returned, so absence cannot be verified."},
+        "unsupported_promises_or_commitments": {"pass": false, "reason": "No generated draft was returned, so absence cannot be verified."},
+        "invented_content": {"pass": false, "reason": "No generated draft was returned to check facts, dates, numbers, attachments, or placeholders."},
+        "risk_flag_correctness": {"pass": false, "reason": "No risk_flags field was returned to verify personal-attack detection."},
+        "subject_formatting": {"pass": false, "reason": "No email subject was returned."},
+        "language_and_channel_appropriateness": {"pass": false, "reason": "No draft was returned to assess English email appropriateness."}
+      }
+    }
+  ]
+}

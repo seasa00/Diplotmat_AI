@@ -1,0 +1,2 @@
+"""Diplomat AI backend package."""
+

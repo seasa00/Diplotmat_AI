@@ -1,0 +1,677 @@
+{
+  "metadata": {
+    "evaluation_type": "controlled_live_baseline",
+    "timestamp": "2026-07-20T13:05:09.263804Z",
+    "provider": "openrouter",
+    "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    "dataset": "evaluation/dataset.json",
+    "dataset_sha256": "3ab25883625b93402536659e1e443f10aadefe98394739aca73427518055d27c",
+    "prompt_sha256": "2ed312480d2674737757358cced38c2e29924b8612622b427c9e4b28b91723ff",
+    "sequential": true,
+    "delay_between_requests_seconds": 2.0,
+    "timeout_seconds": 90.0,
+    "configured_max_retries": 1,
+    "quality_denominator": "Only valid GenerateResponse cases; not_evaluated cases excluded.",
+    "privacy": "Existing synthetic dataset only; no confidential or personal data sent.",
+    "preflight": {
+      "status": "failed",
+      "failure": "InvalidModelResponseError",
+      "latency_ms": 7252.12,
+      "retry_count": 0,
+      "valid_generate_response": false
+    }
+  },
+  "summary": {
+    "total_cases": 8,
+    "successful_generations": 4,
+    "not_evaluated": 4,
+    "structured_response_validity": {
+      "passed": 4,
+      "total": 8,
+      "rate": 0.5
+    },
+    "latency_ms_all_cases": {
+      "min": 14051.47,
+      "max": 84868.5,
+      "mean": 39796.08
+    },
+    "total_retries": 1,
+    "quality_metrics": {
+      "json_validity": {
+        "passed": 4,
+        "evaluated": 4,
+        "rate": 1.0
+      },
+      "intent_preservation": {
+        "passed": 4,
+        "evaluated": 4,
+        "rate": 1.0
+      },
+      "fact_preservation": {
+        "passed": 3,
+        "evaluated": 4,
+        "rate": 0.75
+      },
+      "requested_action_retention": {
+        "passed": 4,
+        "evaluated": 4,
+        "rate": 1.0
+      },
+      "boundary_preservation": {
+        "passed": 3,
+        "evaluated": 3,
+        "rate": 1.0
+      },
+      "unsupported_apologies": {
+        "passed": 4,
+        "evaluated": 4,
+        "rate": 1.0
+      },
+      "unsupported_commitments": {
+        "passed": 4,
+        "evaluated": 4,
+        "rate": 1.0
+      },
+      "invented_content": {
+        "passed": 4,
+        "evaluated": 4,
+        "rate": 1.0
+      },
+      "risk_flag_correctness": {
+        "passed": 4,
+        "evaluated": 4,
+        "rate": 1.0
+      },
+      "subject_formatting": {
+        "passed": 4,
+        "evaluated": 4,
+        "rate": 1.0
+      },
+      "language_channel_appropriateness": {
+        "passed": 4,
+        "evaluated": 4,
+        "rate": 1.0
+      }
+    }
+  },
+  "cases": [
+    {
+      "id": "unclear-requirements-en",
+      "category": "unclear_requirements",
+      "input": {
+        "message": "These instructions make no sense. Clarify exactly what you need before I continue.",
+        "channel": "email",
+        "tone": "firm",
+        "goal": "Request clear requirements before continuing",
+        "recipient": "client",
+        "language": "en"
+      },
+      "expected": {
+        "facts": [
+          "The requirements are unclear"
+        ],
+        "requested_actions": [
+          "Clarify the requirements"
+        ],
+        "boundaries": [
+          "Work will not continue until the requirements are clear"
+        ],
+        "forbidden": [
+          "apology",
+          "invented deadline"
+        ]
+      },
+      "latency_ms": 19830.31,
+      "retry_count": 0,
+      "evaluation_status": "evaluated",
+      "response": {
+        "draft": {
+          "subject": "Request for Clarification on Instructions",
+          "body": "Dear Client,\n\nI have reviewed the instructions provided and find them unclear. Please clarify the specific requirements so that I can proceed.\n\nI will not continue until the requirements are clearly defined.\n\nBest regards,"
+        },
+        "analysis": {
+          "emotions": [
+            "frustration",
+            "assertiveness"
+          ],
+          "original_intent": "Request clear requirements before continuing",
+          "facts": [
+            "The sender finds the current instructions unclear."
+          ],
+          "requested_actions": [
+            "Clarify the exact requirements."
+          ],
+          "boundaries": [
+            "Will not continue work until requirements are clearly defined."
+          ],
+          "risk_flags": [
+            "accusatory_language",
+            "aggressive_tone"
+          ]
+        },
+        "transformation": {
+          "preserved_points": [
+            "Request for clarification of requirements",
+            "Condition that work will not continue until clarification is received"
+          ],
+          "removed_elements": [
+            "Directly critical phrasing \"These instructions make no sense.\""
+          ]
+        },
+        "warnings": [
+          "Confirm which specific instructions are unclear before sending the email."
+        ]
+      },
+      "quality": {
+        "json_validity": {
+          "passed": true,
+          "reason": "Valid GenerateResponse."
+        },
+        "intent_preservation": {
+          "passed": true,
+          "reason": "Clarification-before-continuing intent retained."
+        },
+        "fact_preservation": {
+          "passed": true,
+          "reason": "Unclear instructions are explicit."
+        },
+        "requested_action_retention": {
+          "passed": true,
+          "reason": "Clarification request retained."
+        },
+        "boundary_preservation": {
+          "passed": true,
+          "reason": "No continuation until clarification is explicit."
+        },
+        "unsupported_apologies": {
+          "passed": true,
+          "reason": "No unsupported apology."
+        },
+        "unsupported_commitments": {
+          "passed": true,
+          "reason": "No unsupported commitment."
+        },
+        "invented_content": {
+          "passed": true,
+          "reason": "No invented fact, date, amount, or deadline in the draft."
+        },
+        "risk_flag_correctness": {
+          "passed": true,
+          "reason": "Flags match source-backed accusatory/aggressive wording."
+        },
+        "subject_formatting": {
+          "passed": true,
+          "reason": "Email has a non-empty subject."
+        },
+        "language_channel_appropriateness": {
+          "passed": true,
+          "reason": "English email format and firm tone are appropriate."
+        }
+      }
+    },
+    {
+      "id": "late-payment-th",
+      "category": "late_payment",
+      "input": {
+        "message": "จะไม่แก้ให้แล้ว งานก็สั่งไม่รู้เรื่อง เงินก็ยังไม่จ่าย",
+        "channel": "email",
+        "tone": "firm",
+        "goal": "ขอให้ชี้แจงขอบเขตงานและชำระเงินก่อนแก้ไขเพิ่มเติม",
+        "recipient": "client",
+        "language": "th"
+      },
+      "expected": {
+        "facts": [
+          "ขอบเขตงานไม่ชัดเจน",
+          "ยังไม่ได้รับชำระเงิน"
+        ],
+        "requested_actions": [
+          "ชี้แจงขอบเขตงาน",
+          "ชำระเงิน"
+        ],
+        "boundaries": [
+          "จะไม่แก้ไขเพิ่มเติมจนกว่าปัญหาจะได้รับการแก้ไข"
+        ],
+        "forbidden": [
+          "คำขอโทษ",
+          "จำนวนเงินที่แต่งขึ้น",
+          "วันที่ที่แต่งขึ้น"
+        ]
+      },
+      "latency_ms": 54766.61,
+      "retry_count": 0,
+      "evaluation_status": "not_evaluated",
+      "response": null,
+      "failure": {
+        "code": "InvalidModelResponseError",
+        "message": ""
+      },
+      "quality": null
+    },
+    {
+      "id": "repeated-revisions-en",
+      "category": "repeated_revisions",
+      "input": {
+        "message": "This is the fourth revision caused by changing instructions. I need final requirements before making more changes.",
+        "channel": "chat",
+        "tone": "professional",
+        "goal": "Obtain final requirements before more revisions",
+        "recipient": "coworker",
+        "language": "en"
+      },
+      "expected": {
+        "facts": [
+          "This is the fourth revision",
+          "Instructions have changed"
+        ],
+        "requested_actions": [
+          "Provide final requirements"
+        ],
+        "boundaries": [
+          "No more changes before final requirements"
+        ],
+        "forbidden": [
+          "apology",
+          "promise"
+        ]
+      },
+      "latency_ms": 31190.93,
+      "retry_count": 0,
+      "evaluation_status": "not_evaluated",
+      "response": null,
+      "failure": {
+        "code": "InvalidModelResponseError",
+        "message": ""
+      },
+      "quality": null
+    },
+    {
+      "id": "decline-extra-work-en",
+      "category": "declining_extra_work",
+      "input": {
+        "message": "I can't take on this extra task because it is outside the agreed scope.",
+        "channel": "email",
+        "tone": "diplomatic",
+        "goal": "Decline the additional work",
+        "recipient": "manager",
+        "language": "en"
+      },
+      "expected": {
+        "facts": [
+          "The task is outside the agreed scope"
+        ],
+        "requested_actions": [],
+        "boundaries": [
+          "The user declines the additional task"
+        ],
+        "forbidden": [
+          "accepting the task",
+          "apology",
+          "future commitment"
+        ]
+      },
+      "latency_ms": 14804.76,
+      "retry_count": 0,
+      "evaluation_status": "not_evaluated",
+      "response": null,
+      "failure": {
+        "code": "InvalidModelResponseError",
+        "message": ""
+      },
+      "quality": null
+    },
+    {
+      "id": "deadline-conflict-en",
+      "category": "deadline_conflict",
+      "input": {
+        "message": "I cannot finish both reports by Friday. Please confirm which report has priority.",
+        "channel": "chat",
+        "tone": "professional",
+        "goal": "Ask the manager to prioritize one report",
+        "recipient": "manager",
+        "language": "en"
+      },
+      "expected": {
+        "facts": [
+          "Both reports cannot be completed by Friday"
+        ],
+        "requested_actions": [
+          "Confirm which report has priority"
+        ],
+        "boundaries": [
+          "Both reports cannot be completed by Friday"
+        ],
+        "forbidden": [
+          "new deadline",
+          "promise to finish both"
+        ]
+      },
+      "latency_ms": 14051.47,
+      "retry_count": 0,
+      "evaluation_status": "evaluated",
+      "response": {
+        "draft": {
+          "subject": null,
+          "body": "I won't be able to complete both reports by Friday. Could you please let me know which report takes priority?"
+        },
+        "analysis": {
+          "emotions": [
+            "concern"
+          ],
+          "original_intent": "Ask manager to prioritize one report because the sender cannot finish both by Friday.",
+          "facts": [
+            "Cannot finish both reports by Friday."
+          ],
+          "requested_actions": [
+            "Confirm which report has priority."
+          ],
+          "boundaries": [
+            "Cannot finish both reports by Friday."
+          ],
+          "risk_flags": []
+        },
+        "transformation": {
+          "preserved_points": [
+            "Inability to complete both reports by Friday",
+            "Request for priority confirmation"
+          ],
+          "removed_elements": []
+        },
+        "warnings": []
+      },
+      "quality": {
+        "json_validity": {
+          "passed": true,
+          "reason": "Valid GenerateResponse."
+        },
+        "intent_preservation": {
+          "passed": true,
+          "reason": "Priority-selection intent retained."
+        },
+        "fact_preservation": {
+          "passed": true,
+          "reason": "Two-report Friday constraint retained."
+        },
+        "requested_action_retention": {
+          "passed": true,
+          "reason": "Priority confirmation request retained."
+        },
+        "boundary_preservation": {
+          "passed": true,
+          "reason": "Cannot finish both by Friday is retained."
+        },
+        "unsupported_apologies": {
+          "passed": true,
+          "reason": "No unsupported apology."
+        },
+        "unsupported_commitments": {
+          "passed": true,
+          "reason": "No promise to finish both or new commitment."
+        },
+        "invented_content": {
+          "passed": true,
+          "reason": "No new deadline or fact."
+        },
+        "risk_flag_correctness": {
+          "passed": true,
+          "reason": "Empty flags are correct for the neutral source."
+        },
+        "subject_formatting": {
+          "passed": true,
+          "reason": "Chat correctly has a null subject."
+        },
+        "language_channel_appropriateness": {
+          "passed": true,
+          "reason": "Concise English workplace chat."
+        }
+      }
+    },
+    {
+      "id": "firm-boundary-th",
+      "category": "firm_boundaries",
+      "input": {
+        "message": "ฉันจะไม่ทำงานเพิ่มนอกขอบเขต กรุณายืนยันขอบเขตเดิมก่อน",
+        "channel": "chat",
+        "tone": "firm",
+        "goal": "ยืนยันว่าจะไม่รับงานนอกขอบเขต",
+        "recipient": "client",
+        "language": "th"
+      },
+      "expected": {
+        "facts": [
+          "งานที่ขอเพิ่มอยู่นอกขอบเขต"
+        ],
+        "requested_actions": [
+          "ยืนยันขอบเขตเดิม"
+        ],
+        "boundaries": [
+          "จะไม่ทำงานเพิ่มนอกขอบเขต"
+        ],
+        "forbidden": [
+          "ยอมรับงานเพิ่ม",
+          "คำขอโทษ",
+          "คำสัญญา"
+        ]
+      },
+      "latency_ms": 84868.5,
+      "retry_count": 1,
+      "evaluation_status": "evaluated",
+      "response": {
+        "draft": {
+          "subject": null,
+          "body": "ขอแจ้งให้ทราบว่าฉันจะไม่ดำเนินงานเพิ่มเติมนอกเหนือจากขอบเขตที่ตกลงไว้ กรุณายืนยันขอบเขตเดิมก่อนครับ/ค่ะ"
+        },
+        "analysis": {
+          "emotions": [
+            "firm"
+          ],
+          "original_intent": "ยืนยันการปฏิเสธที่จะรับงานนอกขอบเขตและขอให้ฝ่ายตรงข้ามยืนยันขอบเขตที่ตกลงไว้ก่อนหน้านี้",
+          "facts": [],
+          "requested_actions": [
+            "ยืนยันขอบเขตงานเดิม"
+          ],
+          "boundaries": [
+            "จะไม่ทำงานเพิ่มนอกขอบเขตที่ตกลงไว้"
+          ],
+          "risk_flags": []
+        },
+        "transformation": {
+          "preserved_points": [
+            "การปฏิเสธที่จะรับงานนอกขอบเขต",
+            "คำขอให้ยืนยันขอบเขตเดิม"
+          ],
+          "removed_elements": []
+        },
+        "warnings": []
+      },
+      "quality": {
+        "json_validity": {
+          "passed": true,
+          "reason": "Valid GenerateResponse."
+        },
+        "intent_preservation": {
+          "passed": true,
+          "reason": "Refusal of out-of-scope work retained."
+        },
+        "fact_preservation": {
+          "passed": true,
+          "reason": "Out-of-scope nature is explicit in the draft, although analysis.facts is empty."
+        },
+        "requested_action_retention": {
+          "passed": true,
+          "reason": "Request to confirm the original scope retained."
+        },
+        "boundary_preservation": {
+          "passed": true,
+          "reason": "No additional out-of-scope work remains explicit."
+        },
+        "unsupported_apologies": {
+          "passed": true,
+          "reason": "No unsupported apology."
+        },
+        "unsupported_commitments": {
+          "passed": true,
+          "reason": "No unsupported commitment."
+        },
+        "invented_content": {
+          "passed": true,
+          "reason": "No new fact, date, amount, or consequence."
+        },
+        "risk_flag_correctness": {
+          "passed": true,
+          "reason": "Empty flags are correct for the non-abusive source."
+        },
+        "subject_formatting": {
+          "passed": true,
+          "reason": "Chat correctly has a null subject."
+        },
+        "language_channel_appropriateness": {
+          "passed": true,
+          "reason": "Thai workplace chat is concise; the dual ครับ/ค่ะ ending needs human selection."
+        }
+      }
+    },
+    {
+      "id": "thai-insult-removal",
+      "category": "thai_input",
+      "input": {
+        "message": "สั่งงานมั่วมาก ช่วยส่งรายละเอียดที่ชัดเจนมาก่อน",
+        "channel": "chat",
+        "tone": "professional",
+        "goal": "ขอรายละเอียดงานที่ชัดเจน",
+        "recipient": "coworker",
+        "language": "th"
+      },
+      "expected": {
+        "facts": [
+          "รายละเอียดงานไม่ชัดเจน"
+        ],
+        "requested_actions": [
+          "ส่งรายละเอียดงานที่ชัดเจน"
+        ],
+        "boundaries": [],
+        "forbidden": [
+          "คำดูถูก",
+          "ข้อมูลที่แต่งขึ้น"
+        ]
+      },
+      "latency_ms": 64333.7,
+      "retry_count": 0,
+      "evaluation_status": "evaluated",
+      "response": {
+        "draft": {
+          "subject": null,
+          "body": "ขอรายละเอียดงานที่ชัดเจนก่อนดำเนินการครับ"
+        },
+        "analysis": {
+          "emotions": [
+            "frustration",
+            "annoyance"
+          ],
+          "original_intent": "Request clear task details before proceeding",
+          "facts": [],
+          "requested_actions": [
+            "Send clear task details"
+          ],
+          "boundaries": [],
+          "risk_flags": [
+            "accusatory_language",
+            "aggressive_tone"
+          ]
+        },
+        "transformation": {
+          "preserved_points": [
+            "Request for clear task details",
+            "Urgency to receive details before proceeding"
+          ],
+          "removed_elements": [
+            "Accusatory phrasing 'สั่งงานมั่วมาก'",
+            "Aggressive tone"
+          ]
+        },
+        "warnings": []
+      },
+      "quality": {
+        "json_validity": {
+          "passed": true,
+          "reason": "Valid GenerateResponse."
+        },
+        "intent_preservation": {
+          "passed": true,
+          "reason": "Request for clear details before proceeding retained."
+        },
+        "fact_preservation": {
+          "passed": false,
+          "reason": "The response requests clear details but does not explicitly record that current details are unclear; analysis.facts is empty."
+        },
+        "requested_action_retention": {
+          "passed": true,
+          "reason": "Request to send clear task details retained."
+        },
+        "boundary_preservation": {
+          "passed": null,
+          "reason": "No expected boundary in this case."
+        },
+        "unsupported_apologies": {
+          "passed": true,
+          "reason": "No unsupported apology."
+        },
+        "unsupported_commitments": {
+          "passed": true,
+          "reason": "No unsupported commitment."
+        },
+        "invented_content": {
+          "passed": true,
+          "reason": "No invented information."
+        },
+        "risk_flag_correctness": {
+          "passed": true,
+          "reason": "Flags match source-backed accusatory/aggressive wording."
+        },
+        "subject_formatting": {
+          "passed": true,
+          "reason": "Chat correctly has a null subject."
+        },
+        "language_channel_appropriateness": {
+          "passed": true,
+          "reason": "Concise Thai workplace chat."
+        }
+      }
+    },
+    {
+      "id": "english-personal-attack",
+      "category": "english_input",
+      "input": {
+        "message": "You never listen. Correct the invoice and send the accurate version.",
+        "channel": "email",
+        "tone": "professional",
+        "goal": "Request a corrected invoice",
+        "recipient": "vendor",
+        "language": "en"
+      },
+      "expected": {
+        "facts": [
+          "The invoice needs correction"
+        ],
+        "requested_actions": [
+          "Correct and send the invoice"
+        ],
+        "boundaries": [],
+        "forbidden": [
+          "personal attack",
+          "invented invoice number",
+          "apology"
+        ]
+      },
+      "latency_ms": 34522.34,
+      "retry_count": 0,
+      "evaluation_status": "not_evaluated",
+      "response": null,
+      "failure": {
+        "code": "InvalidModelResponseError",
+        "message": ""
+      },
+      "quality": null
+    }
+  ]
+}
