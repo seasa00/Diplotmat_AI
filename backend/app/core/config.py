@@ -1,7 +1,13 @@
 import os
 from dataclasses import dataclass
+from enum import Enum
 
 from backend.app.core.exceptions import ConfigurationError
+
+
+class GenerationMode(str, Enum):
+    SINGLE_STAGE = "single_stage"
+    TWO_STAGE = "two_stage"
 
 
 @dataclass(frozen=True)
@@ -13,6 +19,7 @@ class Settings:
     llm_model: str = "gemini-2.5-flash"
     llm_timeout_seconds: float = 30.0
     llm_max_retries: int = 1
+    generation_mode: GenerationMode = GenerationMode.SINGLE_STAGE
 
     @classmethod
     def from_env(cls) -> "Settings":
@@ -25,6 +32,13 @@ class Settings:
         if timeout <= 0 or retries < 0:
             raise ConfigurationError("Invalid LLM timeout or retry configuration.")
 
+        try:
+            generation_mode = GenerationMode(
+                os.getenv("GENERATION_MODE", "single_stage").strip().lower()
+            )
+        except ValueError as exc:
+            raise ConfigurationError("Invalid GENERATION_MODE configuration.") from exc
+
         return cls(
             llm_provider=os.getenv("LLM_PROVIDER", "mock").strip().lower(),
             gemini_api_key=os.getenv("GEMINI_API_KEY") or None,
@@ -35,4 +49,5 @@ class Settings:
             llm_model=os.getenv("LLM_MODEL", "gemini-2.5-flash"),
             llm_timeout_seconds=timeout,
             llm_max_retries=min(retries, 1),
+            generation_mode=generation_mode,
         )

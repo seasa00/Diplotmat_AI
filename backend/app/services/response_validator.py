@@ -1,8 +1,8 @@
 import re
 
 from backend.app.core.exceptions import InvalidModelResponseError
-from backend.app.models.requests import Channel, GenerateRequest
-from backend.app.models.responses import GenerateResponse
+from backend.app.models.requests import Channel, GenerateRequest, Scenario
+from backend.app.models.responses import GenerateResponse, ReadyToSend
 
 
 _APOLOGY_MARKERS = (
@@ -90,6 +90,14 @@ _RISK_FLAG_PATTERNS = {
 }
 _UNCLEAR_DETAILS_SOURCE_PATTERN = re.compile(r"สั่งงานมั่ว|สั่งงานไม่รู้เรื่อง", re.I)
 _EXPLICIT_UNCLEAR_DETAILS_PATTERN = re.compile(r"ไม่ชัดเจน|คลุมเครือ|\bunclear\b", re.I)
+_ACTION_REQUIRED_SCENARIOS = {
+    Scenario.UNCLEAR_REQUIREMENTS,
+    Scenario.LATE_PAYMENT,
+    Scenario.DEADLINE_CONFLICT,
+    Scenario.REPEATED_REVISIONS,
+    Scenario.COMPLAINT_RESPONSE,
+    Scenario.ESCALATION,
+}
 
 
 class ResponseValidator:
@@ -102,7 +110,9 @@ class ResponseValidator:
         draft = " ".join(
             part for part in (response.draft.subject, response.draft.body) if part
         ).casefold()
-        source = f"{request.message} {request.goal}".casefold()
+        source = " ".join(
+            [request.raw_response, request.goal, *request.must_include]
+        ).casefold()
 
         if request.channel is Channel.EMAIL and response.draft.subject is None:
             self._reject("email_subject_missing")
@@ -112,11 +122,12 @@ class ResponseValidator:
             self._reject("unsupported_apology")
         if self._unsupported_marker(draft, source, _PROMISE_MARKERS):
             self._reject("unsupported_promise")
-        if (
-            _FUTURE_COMMITMENT_PATTERN.search(draft)
-            and not _FUTURE_COMMITMENT_PATTERN.search(source)
-        ):
-            self._reject("unsupported_future_commitment")
+        unsupported_commitment = self._unsupported_future_commitment(response, source)
+        if unsupported_commitment is not None:
+            self._reject(
+                "unsupported_future_commitment",
+                validation_details=(unsupported_commitment,),
+            )
         if self._unsupported_marker(draft, source, _BLAME_MARKERS):
             self._reject("unsupported_blame_acceptance")
         if self._unsupported_marker(draft, source, _ATTACHMENT_MARKERS):
@@ -138,18 +149,66 @@ class ResponseValidator:
             self._reject("placeholder_present")
         if set(_NUMBER_PATTERN.findall(draft)) - set(_NUMBER_PATTERN.findall(source)):
             self._reject("unsupported_number")
+        if not self._required_points_are_present(request, draft):
+            self._reject("must_include_missing")
+        if self._forbidden_statement_is_present(request, draft):
+            self._reject("must_not_say_present")
+        has_clear_action = bool(response.analysis.requested_actions)
+        if request.scenario in _ACTION_REQUIRED_SCENARIOS and not has_clear_action:
+            self._reject("clear_recipient_action_missing")
+
+        response.ready_to_send = ReadyToSend(
+            has_clear_action=has_clear_action,
+            boundaries_preserved=True,
+            must_include_satisfied=True,
+            must_not_say_satisfied=True,
+            unsupported_facts_detected=False,
+            unsupported_commitments_detected=False,
+        )
 
         return response
+
+    @staticmethod
+    def _required_points_are_present(
+        request: GenerateRequest, draft: str
+    ) -> bool:
+        normalized = " ".join(draft.split())
+        return all(" ".join(item.casefold().split()) in normalized for item in request.must_include)
+
+    @staticmethod
+    def _forbidden_statement_is_present(
+        request: GenerateRequest, draft: str
+    ) -> bool:
+        normalized = " ".join(draft.split())
+        return any(" ".join(item.casefold().split()) in normalized for item in request.must_not_say)
+
+    @staticmethod
+    def risk_flag_details(
+        request: GenerateRequest, response: GenerateResponse
+    ) -> dict[str, str | list[str]]:
+        """Describe controlled risk flags without including source or draft text."""
+        source = request.message.casefold()
+        supported = [
+            flag
+            for flag, pattern in _RISK_FLAG_PATTERNS.items()
+            if pattern.search(source)
+        ]
+        unsupported = [
+            flag for flag in response.analysis.risk_flags if flag not in supported
+        ]
+        return {
+            "field": "analysis.risk_flags",
+            "unsupported_values": unsupported,
+            "source_backed_values": supported,
+        }
 
     @staticmethod
     def _risk_flags_are_source_backed(
         request: GenerateRequest, response: GenerateResponse
     ) -> bool:
-        source = request.message.casefold()
-        return all(
-            flag in _RISK_FLAG_PATTERNS and _RISK_FLAG_PATTERNS[flag].search(source)
-            for flag in response.analysis.risk_flags
-        )
+        return not ResponseValidator.risk_flag_details(request, response)[
+            "unsupported_values"
+        ]
 
     @staticmethod
     def _unsupported_marker(
@@ -158,5 +217,46 @@ class ResponseValidator:
         return any(marker in draft and marker not in source for marker in markers)
 
     @staticmethod
-    def _reject(reason: str) -> None:
-        raise InvalidModelResponseError(reason)
+    def _unsupported_future_commitment(
+        response: GenerateResponse, source: str
+    ) -> dict[str, str] | None:
+        if _FUTURE_COMMITMENT_PATTERN.search(source):
+            return None
+
+        for field_path, value in (
+            ("draft.subject", response.draft.subject),
+            ("draft.body", response.draft.body),
+        ):
+            if not value:
+                continue
+            match = _FUTURE_COMMITMENT_PATTERN.search(value)
+            if match is None:
+                continue
+            start = max(
+                value.rfind(".", 0, match.start()),
+                value.rfind("!", 0, match.start()),
+                value.rfind("?", 0, match.start()),
+                value.rfind("\n", 0, match.start()),
+            ) + 1
+            ends = [
+                index
+                for separator in (".", "!", "?", "\n")
+                if (index := value.find(separator, match.end())) != -1
+            ]
+            end = min(ends) + 1 if ends else len(value)
+            return {
+                "field_path": field_path,
+                "error_type": "unsupported_future_commitment",
+                "evidence": " ".join(value[start:end].split())[:200],
+            }
+        return None
+
+    @staticmethod
+    def _reject(
+        reason: str,
+        *,
+        validation_details: tuple[dict[str, str], ...] = (),
+    ) -> None:
+        raise InvalidModelResponseError(
+            reason, validation_details=validation_details
+        )

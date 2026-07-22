@@ -1,7 +1,7 @@
 import pytest
 from unittest.mock import patch
 
-from backend.app.core.config import Settings
+from backend.app.core.config import GenerationMode, Settings
 from backend.app.core.exceptions import ConfigurationError
 from backend.app.services.llm.factory import create_llm_provider
 from backend.app.services.llm.mock import MockLLMProvider
@@ -82,6 +82,7 @@ def test_reads_gemini_settings_from_environment(monkeypatch: pytest.MonkeyPatch)
     assert settings.llm_model == "custom-model"
     assert settings.llm_timeout_seconds == 12.5
     assert settings.llm_max_retries == 1
+    assert settings.generation_mode is GenerationMode.SINGLE_STAGE
 
 
 def test_reads_openrouter_settings_from_environment(
@@ -98,3 +99,14 @@ def test_reads_openrouter_settings_from_environment(
     assert settings.openrouter_api_key == "environment-key"
     assert settings.openrouter_base_url == "https://example.test/api/v1"
     assert settings.llm_model == "openrouter-model"
+
+
+def test_reads_explicit_two_stage_generation_mode(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GENERATION_MODE", "two_stage")
+    assert Settings.from_env().generation_mode is GenerationMode.TWO_STAGE
+
+
+def test_rejects_invalid_generation_mode(monkeypatch: pytest.MonkeyPatch) -> None:
+    monkeypatch.setenv("GENERATION_MODE", "automatic")
+    with pytest.raises(ConfigurationError, match="GENERATION_MODE"):
+        Settings.from_env()

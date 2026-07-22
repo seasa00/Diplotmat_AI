@@ -1,6 +1,10 @@
 from enum import Enum
+from typing import Annotated
 
-from pydantic import BaseModel, Field
+from pydantic import AliasChoices, BaseModel, ConfigDict, Field
+
+
+ControlledPoint = Annotated[str, Field(min_length=1, max_length=500)]
 
 
 class Channel(str, Enum):
@@ -30,11 +34,36 @@ class Language(str, Enum):
     ENGLISH = "en"
 
 
+class Scenario(str, Enum):
+    GENERAL = "general"
+    UNCLEAR_REQUIREMENTS = "unclear_requirements"
+    DECLINE_EXTRA_WORK = "decline_extra_work"
+    LATE_PAYMENT = "late_payment"
+    DEADLINE_CONFLICT = "deadline_conflict"
+    REPEATED_REVISIONS = "repeated_revisions"
+    COMPLAINT_RESPONSE = "complaint_response"
+    ESCALATION = "escalation"
+
+
 class GenerateRequest(BaseModel):
-    message: str = Field(min_length=1, max_length=5000)
+    model_config = ConfigDict(extra="forbid")
+
+    received_message: str | None = Field(default=None, max_length=5000)
+    raw_response: str = Field(
+        min_length=1,
+        max_length=5000,
+        validation_alias=AliasChoices("raw_response", "message"),
+    )
+    scenario: Scenario = Scenario.GENERAL
+    must_include: list[ControlledPoint] = Field(default_factory=list, max_length=20)
+    must_not_say: list[ControlledPoint] = Field(default_factory=list, max_length=20)
     channel: Channel
     tone: Tone
     goal: str = Field(min_length=1, max_length=500)
     recipient: Recipient
     language: Language
 
+    @property
+    def message(self) -> str:
+        """Compatibility accessor for existing internal safeguards."""
+        return self.raw_response

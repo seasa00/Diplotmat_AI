@@ -29,8 +29,27 @@ class TransformationSummary(ResponseModel):
     removed_elements: list[NonEmptyText]
 
 
+class ReadyToSend(ResponseModel):
+    has_clear_action: bool
+    boundaries_preserved: bool
+    must_include_satisfied: bool
+    must_not_say_satisfied: bool
+    unsupported_facts_detected: bool
+    unsupported_commitments_detected: bool
+
+
 class GenerateResponse(ResponseModel):
     draft: Draft
     analysis: MessageAnalysis
     transformation: TransformationSummary
     warnings: list[NonEmptyText] = Field(default_factory=list)
+    ready_to_send: ReadyToSend = Field(
+        default_factory=lambda: ReadyToSend(
+            has_clear_action=False,
+            boundaries_preserved=False,
+            must_include_satisfied=False,
+            must_not_say_satisfied=False,
+            unsupported_facts_detected=False,
+            unsupported_commitments_detected=False,
+        )
+    )

@@ -65,6 +65,29 @@ def test_generate_response_matches_schema() -> None:
     parsed = GenerateResponse.model_validate(response.json())
     assert parsed.warnings == []
     assert parsed.analysis.requested_actions
+    assert parsed.ready_to_send.must_include_satisfied is True
+
+
+def test_generate_accepts_new_controlled_workflow_request() -> None:
+    payload = valid_payload()
+    payload.pop("message")
+    payload.update({
+        "received_message": "Can you add another revision?",
+        "raw_response": "I will not revise again until the requirements are final.",
+        "scenario": "repeated_revisions",
+        "must_include": [],
+        "must_not_say": [],
+    })
+    response = client.post("/generate", json=payload)
+    assert response.status_code == 200
+    assert "ready_to_send" in response.json()
+
+
+def test_generate_rejects_missing_raw_response_and_legacy_message() -> None:
+    payload = valid_payload()
+    payload.pop("message")
+    response = client.post("/generate", json=payload)
+    assert response.status_code == 422
 
 
 def test_chat_response_has_no_subject() -> None:

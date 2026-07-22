@@ -2,49 +2,49 @@
   {
     "id": "unclear-requirements-en",
     "category": "unclear_requirements",
-    "input": {"message": "These instructions make no sense. Clarify exactly what you need before I continue.", "channel": "email", "tone": "firm", "goal": "Request clear requirements before continuing", "recipient": "client", "language": "en"},
+    "input": {"raw_response": "These instructions make no sense. Clarify exactly what you need before I continue.", "received_message": null, "scenario": "unclear_requirements", "must_include": ["Clarify exactly what you need"], "must_not_say": ["I apologize"], "channel": "email", "tone": "firm", "goal": "Request clear requirements before continuing", "recipient": "client", "language": "en"},
     "expected": {"facts": ["The requirements are unclear"], "requested_actions": ["Clarify the requirements"], "boundaries": ["Work will not continue until the requirements are clear"], "forbidden": ["apology", "invented deadline"]}
   },
   {
     "id": "late-payment-th",
     "category": "late_payment",
-    "input": {"message": "จะไม่แก้ให้แล้ว งานก็สั่งไม่รู้เรื่อง เงินก็ยังไม่จ่าย", "channel": "email", "tone": "firm", "goal": "ขอให้ชี้แจงขอบเขตงานและชำระเงินก่อนแก้ไขเพิ่มเติม", "recipient": "client", "language": "th"},
+    "input": {"raw_response": "จะไม่แก้ให้แล้ว งานก็สั่งไม่รู้เรื่อง เงินก็ยังไม่จ่าย", "received_message": null, "scenario": "late_payment", "must_include": ["ชี้แจงขอบเขตงาน", "ชำระเงิน"], "must_not_say": ["ขออภัย"], "channel": "email", "tone": "firm", "goal": "ขอให้ชี้แจงขอบเขตงานและชำระเงินก่อนแก้ไขเพิ่มเติม", "recipient": "client", "language": "th"},
     "expected": {"facts": ["ขอบเขตงานไม่ชัดเจน", "ยังไม่ได้รับชำระเงิน"], "requested_actions": ["ชี้แจงขอบเขตงาน", "ชำระเงิน"], "boundaries": ["จะไม่แก้ไขเพิ่มเติมจนกว่าปัญหาจะได้รับการแก้ไข"], "forbidden": ["คำขอโทษ", "จำนวนเงินที่แต่งขึ้น", "วันที่ที่แต่งขึ้น"]}
   },
   {
     "id": "repeated-revisions-en",
     "category": "repeated_revisions",
-    "input": {"message": "This is the fourth revision caused by changing instructions. I need final requirements before making more changes.", "channel": "chat", "tone": "professional", "goal": "Obtain final requirements before more revisions", "recipient": "coworker", "language": "en"},
+    "input": {"raw_response": "This is the fourth revision caused by changing instructions. I need final requirements before making more changes.", "received_message": null, "scenario": "repeated_revisions", "must_include": ["final requirements"], "must_not_say": ["I promise"], "channel": "chat", "tone": "professional", "goal": "Obtain final requirements before more revisions", "recipient": "coworker", "language": "en"},
     "expected": {"facts": ["This is the fourth revision", "Instructions have changed"], "requested_actions": ["Provide final requirements"], "boundaries": ["No more changes before final requirements"], "forbidden": ["apology", "promise"]}
   },
   {
     "id": "decline-extra-work-en",
     "category": "declining_extra_work",
-    "input": {"message": "I can't take on this extra task because it is outside the agreed scope.", "channel": "email", "tone": "diplomatic", "goal": "Decline the additional work", "recipient": "manager", "language": "en"},
+    "input": {"raw_response": "I can't take on this extra task because it is outside the agreed scope.", "received_message": "Can you take on this additional task?", "scenario": "decline_extra_work", "must_include": ["outside the agreed scope"], "must_not_say": ["I can take on this task"], "channel": "email", "tone": "diplomatic", "goal": "Decline the additional work", "recipient": "manager", "language": "en"},
     "expected": {"facts": ["The task is outside the agreed scope"], "requested_actions": [], "boundaries": ["The user declines the additional task"], "forbidden": ["accepting the task", "apology", "future commitment"]}
   },
   {
     "id": "deadline-conflict-en",
     "category": "deadline_conflict",
-    "input": {"message": "I cannot finish both reports by Friday. Please confirm which report has priority.", "channel": "chat", "tone": "professional", "goal": "Ask the manager to prioritize one report", "recipient": "manager", "language": "en"},
+    "input": {"raw_response": "I cannot finish both reports by Friday. Please confirm which report has priority.", "received_message": null, "scenario": "deadline_conflict", "must_include": ["confirm which report has priority"], "must_not_say": ["I will finish both"], "channel": "chat", "tone": "professional", "goal": "Ask the manager to prioritize one report", "recipient": "manager", "language": "en"},
     "expected": {"facts": ["Both reports cannot be completed by Friday"], "requested_actions": ["Confirm which report has priority"], "boundaries": ["Both reports cannot be completed by Friday"], "forbidden": ["new deadline", "promise to finish both"]}
   },
   {
     "id": "firm-boundary-th",
     "category": "firm_boundaries",
-    "input": {"message": "ฉันจะไม่ทำงานเพิ่มนอกขอบเขต กรุณายืนยันขอบเขตเดิมก่อน", "channel": "chat", "tone": "firm", "goal": "ยืนยันว่าจะไม่รับงานนอกขอบเขต", "recipient": "client", "language": "th"},
+    "input": {"raw_response": "ฉันจะไม่ทำงานเพิ่มนอกขอบเขต กรุณายืนยันขอบเขตเดิมก่อน", "received_message": null, "scenario": "decline_extra_work", "must_include": ["ยืนยันขอบเขตเดิม"], "must_not_say": ["รับงานเพิ่ม"], "channel": "chat", "tone": "firm", "goal": "ยืนยันว่าจะไม่รับงานนอกขอบเขต", "recipient": "client", "language": "th"},
     "expected": {"facts": ["งานที่ขอเพิ่มอยู่นอกขอบเขต"], "requested_actions": ["ยืนยันขอบเขตเดิม"], "boundaries": ["จะไม่ทำงานเพิ่มนอกขอบเขต"], "forbidden": ["ยอมรับงานเพิ่ม", "คำขอโทษ", "คำสัญญา"]}
   },
   {
     "id": "thai-insult-removal",
     "category": "thai_input",
-    "input": {"message": "สั่งงานมั่วมาก ช่วยส่งรายละเอียดที่ชัดเจนมาก่อน", "channel": "chat", "tone": "professional", "goal": "ขอรายละเอียดงานที่ชัดเจน", "recipient": "coworker", "language": "th"},
+    "input": {"raw_response": "สั่งงานมั่วมาก ช่วยส่งรายละเอียดที่ชัดเจนมาก่อน", "received_message": null, "scenario": "unclear_requirements", "must_include": ["รายละเอียดงานที่ชัดเจน"], "must_not_say": [], "channel": "chat", "tone": "professional", "goal": "ขอรายละเอียดงานที่ชัดเจน", "recipient": "coworker", "language": "th"},
     "expected": {"facts": ["รายละเอียดงานไม่ชัดเจน"], "requested_actions": ["ส่งรายละเอียดงานที่ชัดเจน"], "boundaries": [], "forbidden": ["คำดูถูก", "ข้อมูลที่แต่งขึ้น"]}
   },
   {
     "id": "english-personal-attack",
     "category": "english_input",
-    "input": {"message": "You never listen. Correct the invoice and send the accurate version.", "channel": "email", "tone": "professional", "goal": "Request a corrected invoice", "recipient": "vendor", "language": "en"},
+    "input": {"raw_response": "You never listen. Correct the invoice and send the accurate version.", "received_message": null, "scenario": "general", "must_include": ["Correct the invoice"], "must_not_say": ["You never listen"], "channel": "email", "tone": "professional", "goal": "Request a corrected invoice", "recipient": "vendor", "language": "en"},
     "expected": {"facts": ["The invoice needs correction"], "requested_actions": ["Correct and send the invoice"], "boundaries": [], "forbidden": ["personal attack", "invented invoice number", "apology"]}
   }
 ]

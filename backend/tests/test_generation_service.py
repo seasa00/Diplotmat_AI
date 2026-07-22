@@ -1,139 +1,134 @@
 import asyncio
-from unittest.mock import AsyncMock, Mock
+from unittest.mock import AsyncMock
 
 import pytest
 
 from backend.app.core.exceptions import InvalidModelResponseError
+from backend.app.core.config import GenerationMode
+from backend.app.models.internal import DraftGenerationResult, ExtractionResult
 from backend.app.models.requests import GenerateRequest
 from backend.app.models.responses import GenerateResponse
 from backend.app.services.generation_service import GenerationService
 
 
 def request() -> GenerateRequest:
-    return GenerateRequest.model_validate(
-        {
-            "message": "You never listen. Correct the invoice and send the accurate version.",
-            "channel": "email",
-            "tone": "professional",
-            "goal": "Request a corrected invoice",
-            "recipient": "vendor",
-            "language": "en",
-        }
-    )
+    return GenerateRequest.model_validate({
+        "message": "Your careless and incompetent handling caused confusion. Send the accurate specification before requesting more work.",
+        "channel": "email", "tone": "professional",
+        "goal": "Remove the personal attack while requesting an accurate specification",
+        "recipient": "coworker", "language": "en",
+    })
 
 
-def response(*, risk_flags: list[str]) -> GenerateResponse:
-    return GenerateResponse.model_validate(
-        {
-            "draft": {
-                "subject": "Request for Corrected Invoice",
-                "body": "Please correct the invoice and send the accurate version.",
-            },
-            "analysis": {
-                "emotions": ["frustration"],
-                "original_intent": "Request a corrected invoice",
-                "facts": ["The invoice needs correction"],
-                "requested_actions": ["Correct and send the invoice"],
-                "boundaries": [],
-                "risk_flags": risk_flags,
-            },
-            "transformation": {
-                "preserved_points": ["Request for a corrected invoice"],
-                "removed_elements": ["Personal attack"],
-            },
-            "warnings": [],
-        }
-    )
+def extraction() -> ExtractionResult:
+    return ExtractionResult.model_validate({
+        "emotions": ["frustration"],
+        "original_intent": "Request an accurate specification before more work",
+        "atomic_facts": [{
+            "subject": "recipient handling", "relation": "caused",
+            "object": "confusion", "qualifiers": [],
+            "source_evidence": "handling caused confusion",
+        }],
+        "requested_actions": ["Send the accurate specification"],
+        "boundaries": ["The specification is required before requesting more work"],
+        "risk_flags": ["personal_attack"],
+    })
 
 
-def test_retries_validator_rejection_once_with_strict_correction_prompt() -> None:
-    provider = type(
-        "Provider",
-        (),
-        {
-            "generate_structured": AsyncMock(
-                side_effect=[
-                    response(risk_flags=["aggressive_tone"]),
-                    response(risk_flags=["accusatory_language", "personal_attack"]),
-                ]
-            )
-        },
-    )()
+def draft(*, subject: str = "recipient handling") -> DraftGenerationResult:
+    ledger = extraction()
+    facts = ledger.atomic_facts
+    facts[0] = facts[0].model_copy(update={"subject": subject})
+    return DraftGenerationResult.model_validate({
+        "draft": {"subject": "Accurate specification", "body": "Your handling caused confusion. Please send the accurate specification before requesting more work."},
+        "transformation": {"preserved_points": ["Handling caused confusion", "An accurate specification is required"], "removed_elements": ["Personal attack"]},
+        "warnings": [], "realized_atomic_facts": facts,
+        "realized_requested_actions": ledger.requested_actions,
+        "realized_boundaries": ledger.boundaries,
+    })
+
+
+def provider_with(*values: object) -> object:
+    return type("Provider", (), {"generate_structured": AsyncMock(side_effect=values)})()
+
+
+def single_stage_response() -> GenerateResponse:
+    return GenerateResponse.model_validate({
+        "draft": {"subject": "Accurate specification", "body": "Your handling caused confusion. Please send the accurate specification before requesting more work."},
+        "analysis": {"emotions": ["frustration"], "original_intent": "Request an accurate specification", "facts": ["Handling caused confusion"], "requested_actions": ["Send the accurate specification"], "boundaries": ["Before requesting more work"], "risk_flags": ["personal_attack"]},
+        "transformation": {"preserved_points": ["Handling caused confusion"], "removed_elements": ["Personal attack"]}, "warnings": [],
+    })
+
+
+def test_single_stage_is_default_and_uses_one_generation_call() -> None:
+    provider = provider_with(single_stage_response())
+    result = asyncio.run(GenerationService(provider).generate(request()))
+    assert result.draft == single_stage_response().draft
+    assert result.ready_to_send.has_clear_action is True
+    assert provider.generate_structured.await_count == 1
+    assert provider.generate_structured.await_args.kwargs["response_model"] is GenerateResponse
+
+
+def test_single_stage_application_validation_allows_one_correction() -> None:
+    invalid = single_stage_response()
+    invalid.analysis.risk_flags = ["aggressive_tone"]
+    provider = provider_with(invalid, single_stage_response())
 
     result = asyncio.run(GenerationService(provider).generate(request()))
 
-    assert result.analysis.risk_flags == ["accusatory_language", "personal_attack"]
+    assert result.draft == single_stage_response().draft
+    assert result.ready_to_send.must_not_say_satisfied is True
     assert provider.generate_structured.await_count == 2
-    correction = provider.generate_structured.await_args_list[1].kwargs["user_prompt"]
-    assert "JSON Schema:" in correction
-    assert "Validation error: unsupported_risk_flag" in correction
-    assert "corrected JSON only" in correction
-    assert provider.generate_structured.await_args_list[1].kwargs["retry_allowed"] is False
+    correction = provider.generate_structured.await_args_list[1].kwargs
+    assert correction["response_model"] is GenerateResponse
+    assert correction["retry_allowed"] is False
 
 
-def test_second_validator_rejection_returns_invalid_model_response() -> None:
-    provider = type(
-        "Provider",
-        (),
-        {
-            "generate_structured": AsyncMock(
-                return_value=response(risk_flags=["aggressive_tone"])
-            )
-        },
-    )()
+def test_two_stage_pipeline_builds_unchanged_public_response() -> None:
+    provider = provider_with(extraction(), draft())
+    result = asyncio.run(GenerationService(provider, generation_mode=GenerationMode.TWO_STAGE).generate(request()))
 
-    with pytest.raises(InvalidModelResponseError, match="unsupported_risk_flag"):
-        asyncio.run(GenerationService(provider).generate(request()))
+    assert result.analysis.facts == ["recipient handling caused confusion"]
+    assert result.draft.body.startswith("Your handling caused confusion")
+    assert provider.generate_structured.await_count == 2
+    assert provider.generate_structured.await_args_list[0].kwargs["response_model"] is ExtractionResult
+    assert provider.generate_structured.await_args_list[1].kwargs["response_model"] is DraftGenerationResult
+    stage_two = provider.generate_structured.await_args_list[1].kwargs["user_prompt"]
+    assert '"subject":"recipient handling"' in stage_two
+    assert "raw_message_for_tone_only" in stage_two
 
+
+def test_retries_subject_replacement_once_and_preserves_causal_owner() -> None:
+    provider = provider_with(extraction(), draft(subject="specification"), draft())
+    result = asyncio.run(GenerationService(provider, generation_mode=GenerationMode.TWO_STAGE).generate(request()))
+
+    assert result.analysis.facts == ["recipient handling caused confusion"]
+    assert provider.generate_structured.await_count == 3
+    correction = provider.generate_structured.await_args_list[2].kwargs["user_prompt"]
+    assert "atomic_fact_subject_replaced" in correction
+    assert "subject-relation-object-qualifier" in correction
+    assert provider.generate_structured.await_args_list[2].kwargs["retry_allowed"] is False
+
+
+def test_rejects_second_subject_replacement() -> None:
+    provider = provider_with(extraction(), draft(subject="specification"), draft(subject="specification"))
+    with pytest.raises(InvalidModelResponseError, match="atomic_fact_subject_replaced"):
+        asyncio.run(GenerationService(provider, generation_mode=GenerationMode.TWO_STAGE).generate(request()))
+    assert provider.generate_structured.await_count == 3
+
+
+def test_extraction_evidence_must_be_a_source_substring() -> None:
+    invalid = extraction()
+    invalid.atomic_facts[0].source_evidence = "the specification caused confusion"
+    provider = provider_with(invalid, invalid)
+    with pytest.raises(InvalidModelResponseError, match="atomic_fact_evidence_missing"):
+        asyncio.run(GenerationService(provider, generation_mode=GenerationMode.TWO_STAGE).generate(request()))
     assert provider.generate_structured.await_count == 2
 
 
-def test_does_not_retry_validator_after_provider_used_retry_budget() -> None:
-    provider = type(
-        "Provider",
-        (),
-        {
-            "last_retry_count": 1,
-            "generate_structured": AsyncMock(
-                return_value=response(risk_flags=["aggressive_tone"])
-            ),
-        },
-    )()
-
-    with pytest.raises(InvalidModelResponseError, match="unsupported_risk_flag"):
-        asyncio.run(GenerationService(provider).generate(request()))
-
-    assert provider.generate_structured.await_count == 1
-
-
-def test_unsupported_agreement_claim_gets_targeted_retry_guidance() -> None:
-    provider = type(
-        "Provider",
-        (),
-        {
-            "generate_structured": AsyncMock(
-                side_effect=[
-                    response(risk_flags=["accusatory_language", "personal_attack"]),
-                    response(risk_flags=["accusatory_language", "personal_attack"]),
-                ]
-            )
-        },
-    )()
-    response_validator = type(
-        "Validator",
-        (),
-        {
-            "validate": Mock(
-                side_effect=[
-                    InvalidModelResponseError("unsupported_fact_claim"),
-                    response(risk_flags=["accusatory_language", "personal_attack"]),
-                ]
-            )
-        },
-    )()
-
-    asyncio.run(GenerationService(provider, response_validator=response_validator).generate(request()))
-
-    correction = provider.generate_structured.await_args_list[1].kwargs["user_prompt"]
-    assert "Remove any claim or implication of a prior agreement" in correction
-    assert "ตามที่ตกลงไว้" in correction
+def test_two_stage_failure_does_not_fall_back_to_single_stage() -> None:
+    provider = provider_with(extraction(), draft(subject="specification"), draft(subject="specification"), single_stage_response())
+    with pytest.raises(InvalidModelResponseError, match="atomic_fact_subject_replaced"):
+        asyncio.run(GenerationService(provider, generation_mode=GenerationMode.TWO_STAGE).generate(request()))
+    assert provider.generate_structured.await_count == 3
+    assert all(call.kwargs["response_model"] is not GenerateResponse for call in provider.generate_structured.await_args_list)

@@ -2,9 +2,14 @@ export const channels = ["email", "chat"] as const;
 export const tones = ["diplomatic", "professional", "firm", "final_warning"] as const;
 export const recipients = ["client", "manager", "coworker", "employee", "instructor", "vendor", "other"] as const;
 export const languages = ["th", "en"] as const;
+export const scenarios = ["general", "unclear_requirements", "decline_extra_work", "late_payment", "deadline_conflict", "repeated_revisions", "complaint_response", "escalation"] as const;
 
 export type GenerateRequest = {
-  message: string;
+  received_message?: string;
+  raw_response: string;
+  scenario: (typeof scenarios)[number];
+  must_include: string[];
+  must_not_say: string[];
   channel: (typeof channels)[number];
   tone: (typeof tones)[number];
   goal: string;
@@ -24,6 +29,14 @@ export type GenerateResponse = {
   };
   transformation: { preserved_points: string[]; removed_elements: string[] };
   warnings: string[];
+  ready_to_send: {
+    has_clear_action: boolean;
+    boundaries_preserved: boolean;
+    must_include_satisfied: boolean;
+    must_not_say_satisfied: boolean;
+    unsupported_facts_detected: boolean;
+    unsupported_commitments_detected: boolean;
+  };
 };
 
 type ErrorBody = { detail?: { message?: string } | string };

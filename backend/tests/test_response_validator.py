@@ -7,7 +7,7 @@ from backend.app.models.responses import GenerateResponse
 from backend.app.services.response_validator import ResponseValidator
 
 
-def request(**changes: str) -> GenerateRequest:
+def request(**changes: object) -> GenerateRequest:
     values = {
         "message": "The requirements are unclear and payment is late.",
         "channel": "email",
@@ -16,6 +16,8 @@ def request(**changes: str) -> GenerateRequest:
         "recipient": "client",
         "language": "en",
     }
+    if "raw_response" in changes:
+        values.pop("message")
     values.update(changes)
     return GenerateRequest.model_validate(values)
 
@@ -193,3 +195,54 @@ def test_thai_unclear_details_must_remain_explicit() -> None:
     payload["unexpected"] = True
     with pytest.raises(ValidationError):
         GenerateResponse.model_validate(payload)
+
+
+def test_controlled_points_are_enforced_and_readiness_is_authoritative() -> None:
+    controlled = request(
+        raw_response="I will not continue until the scope is confirmed.",
+        scenario="unclear_requirements",
+        must_include=["confirm the scope"],
+        must_not_say=["I accept the extra work"],
+    )
+    accepted = response(body="Please confirm the scope. I will not continue until then.")
+    result = ResponseValidator().validate(controlled, accepted)
+    assert result.ready_to_send.model_dump() == {
+        "has_clear_action": True,
+        "boundaries_preserved": True,
+        "must_include_satisfied": True,
+        "must_not_say_satisfied": True,
+        "unsupported_facts_detected": False,
+        "unsupported_commitments_detected": False,
+    }
+
+    with pytest.raises(InvalidModelResponseError, match="must_include_missing"):
+        ResponseValidator().validate(
+            controlled, response(body="I will not continue. Please clarify the requirements."),
+        )
+    with pytest.raises(InvalidModelResponseError, match="must_not_say_present"):
+        ResponseValidator().validate(
+            controlled,
+            response(body="Please confirm the scope. I will not continue. I accept the extra work."),
+        )
+
+
+def test_received_message_does_not_back_risk_flags_or_draft_facts() -> None:
+    external = request(
+        raw_response="Please provide the correct specification.",
+        received_message="You are incompetent and the attachment proves it.",
+    )
+    payload = response().model_dump()
+    payload["analysis"]["risk_flags"] = ["personal_attack"]
+    with pytest.raises(InvalidModelResponseError, match="unsupported_risk_flag"):
+        ResponseValidator().validate(external, GenerateResponse.model_validate(payload))
+
+
+def test_required_action_scenario_rejects_empty_action_list() -> None:
+    controlled = request(
+        raw_response="The requirements are unclear.",
+        scenario="unclear_requirements",
+    )
+    candidate = response()
+    candidate.analysis.requested_actions = []
+    with pytest.raises(InvalidModelResponseError, match="clear_recipient_action_missing"):
+        ResponseValidator().validate(controlled, candidate)

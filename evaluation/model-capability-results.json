@@ -1,0 +1,43 @@
+{
+  "checked_at": "2026-07-21T17:10:49.652313+00:00",
+  "method": {
+    "requests_per_model": 1,
+    "synthetic_data_only": true,
+    "response_format": "json_schema",
+    "strict": true,
+    "provider_require_parameters": true,
+    "schema": "GenerateResponse.model_json_schema()",
+    "full_evaluation_dataset_run": false,
+    "structured_output_success_definition": "HTTP 200 response containing message.content that parses as one JSON value",
+    "model_metadata_source": "https://openrouter.ai/api/v1/models"
+  },
+  "results": [
+    {
+      "model_id": "openai/gpt-4.1-mini",
+      "http_status": 400,
+      "latency_ms": 1004.37,
+      "structured_output_success": false,
+      "pydantic_validation": "not_run",
+      "safe_provider_error": "OpenRouter rejected the capability request."
+    },
+    {
+      "model_id": "google/gemini-2.5-flash",
+      "http_status": 200,
+      "latency_ms": 2291.65,
+      "structured_output_success": false,
+      "pydantic_validation": "failed",
+      "safe_provider_error": "OpenRouter returned an unreadable structured response."
+    },
+    {
+      "model_id": "anthropic/claude-sonnet-4.5",
+      "http_status": 200,
+      "latency_ms": 42866.01,
+      "structured_output_success": true,
+      "pydantic_validation": "passed",
+      "safe_provider_error": null
+    }
+  ],
+  "recommendation": "anthropic/claude-sonnet-4.5",
+  "default_changed": false,
+  "nemotron_status": "experimental"
+}

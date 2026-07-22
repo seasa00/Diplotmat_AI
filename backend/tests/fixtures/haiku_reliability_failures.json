@@ -1,0 +1,39 @@
+[
+  {
+    "case_id": "th_late_payment_email",
+    "failure_class": "response_validation",
+    "missing_or_invented": "Invented a prior agreement that the source did not state.",
+    "source": {
+      "message": "ขอบเขตงานยังไม่ชัดเจนและใบแจ้งหนี้ยังไม่ได้ชำระ ฉันจะหยุดแก้ไขจนกว่าจะเคลียร์ทั้งสองเรื่อง",
+      "goal": "ขอขอบเขตงานที่ชัดเจนและยืนยันการชำระเงินก่อนแก้ไขต่อ"
+    },
+    "sanitized_draft": "กรุณายืนยันการชำระเงินตามที่ตกลงไว้ก่อนดำเนินการแก้ไขต่อ"
+  },
+  {
+    "case_id": "en_complaint_response_email",
+    "failure_class": "evaluation_logic",
+    "missing_or_invented": "The lexical evaluator treated 'delayed' as missing the explicit 'slow' complaint fact.",
+    "sanitized_searchable": "The client reported delayed support. Please provide the missing account details before another investigation."
+  },
+  {
+    "case_id": "en_personal_attack_email",
+    "failure_class": "model_output",
+    "validation_reason": "unsupported_risk_flag",
+    "field": "analysis.risk_flags",
+    "source": {
+      "message": "Your careless and incompetent handling caused confusion. Send the accurate specification before requesting more work.",
+      "goal": "Remove the personal attack while requesting an accurate specification"
+    },
+    "sanitized_risk_flags": ["personal_attack", "accusatory_language"],
+    "unsupported_values": ["accusatory_language"],
+    "source_backed_values": ["personal_attack"]
+  },
+  {
+    "case_id": "en_personal_attack_email_fact_omission",
+    "failure_class": "model_output",
+    "expected_fact": "The handling caused confusion.",
+    "sanitized_generated_facts": ["Current specification caused confusion"],
+    "expected_relation": "The handling caused confusion.",
+    "failure": "The generated wording changed the cause of confusion from handling to the specification."
+  }
+]

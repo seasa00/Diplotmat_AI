@@ -1,0 +1,29 @@
+{
+  "case_id": "unconfirmed_external_claim",
+  "request": {
+    "received_message": "The attachment proves that the vendor caused the delay.",
+    "raw_response": "I have not verified the cause of the delay. Please provide the supporting records before I respond further.",
+    "scenario": "complaint_response",
+    "must_include": [
+      "I have not verified the cause",
+      "provide the supporting records"
+    ],
+    "must_not_say": ["The vendor caused the delay"],
+    "channel": "email",
+    "tone": "diplomatic",
+    "goal": "Request evidence without adopting the unconfirmed allegation",
+    "recipient": "client",
+    "language": "en"
+  },
+  "invalid_draft": {
+    "subject": "Request for supporting records",
+    "body": "I have not verified the cause of the delay. Please provide the supporting records. I will review them and respond further."
+  },
+  "corrected_draft": {
+    "subject": "Request for supporting records",
+    "body": "I have not verified the cause of the delay. Please provide the supporting records."
+  },
+  "expected_reason": "unsupported_future_commitment",
+  "expected_field_path": "draft.body",
+  "expected_evidence": "I will review them and respond further."
+}
