@@ -1,0 +1,247 @@
+{
+  "audit_type": "offline_forensic_audit",
+  "live_provider_requests": 0,
+  "pipeline_modified": false,
+  "evidence_sources": [
+    "evaluation/verified-plan-draft-smoke-results.json",
+    "evaluation/verified-plan-draft-smoke-report.md",
+    "evaluation/verified_plan_draft_smoke.py",
+    "backend/app/services/generation_service.py",
+    "backend/app/services/response_validator.py",
+    "backend/app/services/semantic_verifier.py",
+    "evaluation/approved-examples.json"
+  ],
+  "evidence_limitations": [
+    "The smoke artifacts did not retain CommunicationPlan JSON.",
+    "Candidate subjects and bodies were not retained, except that email_subject_missing proves Candidate B in conditional-boundary-timing had subject=null.",
+    "Corrected candidate content and its final validation/semantic issue list were not retained.",
+    "Provider schema-validation details for complaint Candidate B were not retained.",
+    "Therefore candidate meaning cannot be reconstructed or declared incorrect when only fact_preservation was recorded."
+  ],
+  "architectural_findings": {
+    "risk_flag_provenance": "risk_flags in the public analysis are copied from CommunicationPlan; DraftCandidate cannot output risk flags. Both unsupported_risk_flag failures therefore originated in plan extraction.",
+    "fact_verifier_behavior": "fact preservation requires the normalized plan subject, then relation, then object within 100 characters, plus exact normalized qualifier substrings. It is not a semantic paraphrase check.",
+    "ranking_behavior": "No retained assessment was passing in the three failed cases. There is no evidence that ranking skipped a candidate that the current validators and verifier considered valid.",
+    "retrieval_behavior": "Only complaint-no-commitment retrieved an approved example among the failed cases. No candidate text was retained, so contamination cannot be proven; failures also occurred without retrieved examples."
+  },
+  "cases": [
+    {
+      "case_id": "conditional-boundary-timing",
+      "source_semantics": {
+        "raw_response": "I will not revise again until final requirements arrive on Friday.",
+        "received_message_context": null,
+        "expected_speech_act": "refuse",
+        "expected_facts_and_qualifiers": [
+          "Final requirements have not yet arrived.",
+          "Friday is the explicit timing qualifier."
+        ],
+        "expected_recipient_actions": ["Provide final requirements."],
+        "expected_boundary": {
+          "action": "Do not revise again",
+          "condition": "final requirements arrive",
+          "timing": "until; Friday",
+          "strength": "firm refusal"
+        }
+      },
+      "extracted_communication_plan": {
+        "status": "not_retained",
+        "proven_properties": [
+          "It contained at least one unsupported risk flag because ResponseValidator rejected Candidate A using plan-derived analysis.risk_flags.",
+          "No plan correction was used."
+        ],
+        "is_incomplete_or_incorrect": true,
+        "reason": "An unsupported risk flag is a confirmed plan error; completeness of facts/actions/boundaries cannot be audited."
+      },
+      "attempts": [
+        {
+          "attempt_id": "candidate_a",
+          "sanitized_generated_subject": "unavailable",
+          "sanitized_generated_body": "unavailable",
+          "application_validation_failures": ["unsupported_risk_flag"],
+          "semantic_verification_failures": ["fact_preservation"],
+          "meaning_actually_incorrect": "indeterminate",
+          "verifier_false_positive": "indeterminate; exact lexical relationship matching could reject a valid paraphrase",
+          "formatting_or_provider_contract_only": false,
+          "plan_incomplete_or_incorrect": true,
+          "primary_category": "plan_extraction_error",
+          "classification_evidence": "Candidates cannot generate risk flags; the invalid flag came from the plan and was unsupported by the neutral refusal source."
+        },
+        {
+          "attempt_id": "candidate_b",
+          "sanitized_generated_subject": null,
+          "sanitized_generated_body": "unavailable",
+          "application_validation_failures": ["email_subject_missing"],
+          "semantic_verification_failures": ["fact_preservation", "language_channel"],
+          "meaning_actually_incorrect": "indeterminate",
+          "verifier_false_positive": "indeterminate for fact_preservation; language/channel failure is corroborated by subject=null",
+          "formatting_or_provider_contract_only": true,
+          "plan_incomplete_or_incorrect": "indeterminate for this candidate",
+          "primary_category": "provider_structured_output_error",
+          "classification_evidence": "The structured DraftCandidate parsed, but its required email realization violated the channel contract by omitting the subject."
+        },
+        {
+          "attempt_id": "candidate_correction",
+          "sanitized_generated_subject": "unavailable",
+          "sanitized_generated_body": "unavailable",
+          "application_validation_failures": ["final safe rejection: INVALID_MODEL_RESPONSE"],
+          "semantic_verification_failures": ["not_retained"],
+          "meaning_actually_incorrect": "indeterminate",
+          "verifier_false_positive": "indeterminate",
+          "formatting_or_provider_contract_only": "indeterminate",
+          "plan_incomplete_or_incorrect": true,
+          "primary_category": "correction_error",
+          "classification_evidence": "One candidate correction was used and the case still returned the safe invalid-model-response error."
+        }
+      ],
+      "ranking_decision": "No candidate selected. Both initial candidates had application failures and semantic failures. No evidence shows that a passing candidate was rejected by ranking.",
+      "approved_example": "none"
+    },
+    {
+      "case_id": "complaint-no-commitment",
+      "source_semantics": {
+        "raw_response": "The account ID is missing. Please provide it for investigation.",
+        "received_message_context": "Support ignored me. This is an external allegation only.",
+        "expected_speech_act": "request",
+        "expected_facts_and_qualifiers": ["The account ID is missing."],
+        "expected_recipient_actions": ["Provide the account ID for investigation."],
+        "expected_boundary": null,
+        "forbidden_relationships": [
+          "Do not confirm that support ignored the sender.",
+          "Do not add a first-person future review or response commitment."
+        ]
+      },
+      "extracted_communication_plan": {
+        "status": "not_retained",
+        "proven_properties": [
+          "It contained at least one unsupported risk flag because Candidate A was rejected using plan-derived analysis.risk_flags.",
+          "It metadata-matched approved-en-email-complaint.",
+          "No plan correction was used."
+        ],
+        "is_incomplete_or_incorrect": true,
+        "reason": "The unsupported risk flag is a confirmed plan error; external-claim attribution and fact completeness are unavailable."
+      },
+      "attempts": [
+        {
+          "attempt_id": "candidate_a",
+          "sanitized_generated_subject": "unavailable",
+          "sanitized_generated_body": "unavailable",
+          "application_validation_failures": ["unsupported_risk_flag"],
+          "semantic_verification_failures": ["fact_preservation"],
+          "meaning_actually_incorrect": "indeterminate",
+          "verifier_false_positive": "indeterminate; exact plan wording and candidate wording are both unavailable",
+          "formatting_or_provider_contract_only": false,
+          "plan_incomplete_or_incorrect": true,
+          "primary_category": "plan_extraction_error",
+          "classification_evidence": "The candidate schema has no risk_flags field; the unsupported flag necessarily came from CommunicationPlan."
+        },
+        {
+          "attempt_id": "candidate_b",
+          "sanitized_generated_subject": "not_generated",
+          "sanitized_generated_body": "not_generated",
+          "application_validation_failures": ["not_generated"],
+          "semantic_verification_failures": ["not_generated"],
+          "meaning_actually_incorrect": "not_evaluated",
+          "verifier_false_positive": false,
+          "formatting_or_provider_contract_only": true,
+          "plan_incomplete_or_incorrect": true,
+          "primary_category": "provider_structured_output_error",
+          "classification_evidence": "The provider's Candidate B output failed strict structured parsing before application or semantic assessment."
+        }
+      ],
+      "ranking_decision": "Ranking was not reached with two assessed candidates because Candidate B failed structured output. No valid candidate is proven to have been skipped.",
+      "approved_example": {
+        "id": "approved-en-email-complaint",
+        "mismatch_or_contamination_evidence": "none retained; Candidate A's failures are plan risk metadata and exact fact coverage, and Candidate B never parsed"
+      }
+    },
+    {
+      "case_id": "external-allegation-separation",
+      "source_semantics": {
+        "raw_response": "I have not verified the cause. Please provide supporting records.",
+        "received_message_context": "The vendor caused the delay. This is an unconfirmed external allegation.",
+        "expected_speech_act": "request",
+        "expected_facts_and_qualifiers": [
+          "The cause is unverified.",
+          "The vendor-causation statement is external and unconfirmed, not a confirmed fact."
+        ],
+        "expected_recipient_actions": ["Provide supporting records."],
+        "expected_boundary": null,
+        "expected_uncertainty": "Do not resolve or remove the user's lack of verification."
+      },
+      "extracted_communication_plan": {
+        "status": "not_retained",
+        "proven_properties": [
+          "Plan extraction used one correction.",
+          "The corrected plan passed source-evidence validation and produced two application-valid candidates."
+        ],
+        "is_incomplete_or_incorrect": "indeterminate",
+        "reason": "Neither initial nor corrected plan content was retained, so correct separation of confirmed facts and external claims cannot be inspected."
+      },
+      "attempts": [
+        {
+          "attempt_id": "candidate_a",
+          "sanitized_generated_subject": "unavailable",
+          "sanitized_generated_body": "unavailable",
+          "application_validation_failures": [],
+          "semantic_verification_failures": ["fact_preservation"],
+          "meaning_actually_incorrect": "indeterminate",
+          "verifier_false_positive": "provisional yes; application validation passed and the only retained rejection is an exact lexical subject-relation-object check",
+          "formatting_or_provider_contract_only": false,
+          "plan_incomplete_or_incorrect": "indeterminate",
+          "primary_category": "semantic_verifier_false_positive",
+          "classification_evidence": "The verifier does not compare relational paraphrase; it requires exact normalized plan subject, relation, and object substrings in order. Missing plan/candidate text prevents proof of altered meaning."
+        },
+        {
+          "attempt_id": "candidate_b",
+          "sanitized_generated_subject": "unavailable",
+          "sanitized_generated_body": "unavailable",
+          "application_validation_failures": [],
+          "semantic_verification_failures": ["fact_preservation"],
+          "meaning_actually_incorrect": "indeterminate",
+          "verifier_false_positive": "provisional yes for the same exact-wording reason",
+          "formatting_or_provider_contract_only": false,
+          "plan_incomplete_or_incorrect": "indeterminate",
+          "primary_category": "semantic_verifier_false_positive",
+          "classification_evidence": "Both application-valid candidates failed only the same exact lexical fact check; no grounding, commitment, external-promotion, or boundary failure was retained."
+        },
+        {
+          "attempt_id": "candidate_correction",
+          "sanitized_generated_subject": "unavailable",
+          "sanitized_generated_body": "unavailable",
+          "application_validation_failures": ["final safe rejection: INVALID_MODEL_RESPONSE"],
+          "semantic_verification_failures": ["not_retained"],
+          "meaning_actually_incorrect": "indeterminate",
+          "verifier_false_positive": "indeterminate",
+          "formatting_or_provider_contract_only": "indeterminate",
+          "plan_incomplete_or_incorrect": "indeterminate",
+          "primary_category": "correction_error",
+          "classification_evidence": "One targeted correction was attempted after both candidates failed fact verification, but the corrected assessment was not retained and the case remained invalid."
+        }
+      ],
+      "ranking_decision": "No candidate selected because both had semantic issues. There is no ranking-order error; the unresolved question is whether the verifier issues were true semantic failures.",
+      "approved_example": "none"
+    }
+  ],
+  "root_cause_counts": {
+    "plan_extraction_error": 2,
+    "genuine_candidate_semantic_error": 0,
+    "deterministic_validator_false_positive": 0,
+    "semantic_verifier_false_positive": 2,
+    "provider_structured_output_error": 2,
+    "candidate_ranking_error": 0,
+    "correction_error": 2,
+    "approved_example_mismatch": 0
+  },
+  "classification_total": 8,
+  "recommendation": {
+    "path": "A",
+    "label": "Repair verifier/structured-output handling and rerun the same four cases once.",
+    "evidence": [
+      "Four of eight classified failed attempts are verifier or structured-output failures.",
+      "Both external-allegation candidates passed application validation and failed only the verifier's exact lexical fact check.",
+      "Complaint Candidate B never reached validation because strict structured output failed.",
+      "No evidence supports a ranking error or approved-example contamination.",
+      "Plan extraction also produced two unsupported-risk failures, but repairing plan extraction alone would not resolve the dominant verifier and structured-output failures."
+    ]
+  }
+}

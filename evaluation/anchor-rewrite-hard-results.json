@@ -1,0 +1,582 @@
+{
+  "evaluated_at": "2026-07-23T10:14:12.006218+00:00",
+  "suite": "anchor_rewrite_fixed_hard_12",
+  "model": "google/gemini-2.5-flash-lite",
+  "generation_mode": "anchor_rewrite",
+  "synthetic_non_confidential_only": true,
+  "sequential": true,
+  "provider_errors_retried": false,
+  "maximum_shared_correction_calls": 1,
+  "candidate_count": 1,
+  "approved_example_retrieval": false,
+  "rag": false,
+  "llm_semantic_verifier": false,
+  "model_fallback": false,
+  "model_routing": false,
+  "sanitized_evaluation_artifacts": true,
+  "budget_cap_usd": 0.02,
+  "cases": [
+    {
+      "case_id": "refusal-th-email",
+      "status": "safely_rejected",
+      "extracted_anchor_count": 2,
+      "deterministic_anchor_count": 2,
+      "llm_classified_anchor_count": 0,
+      "required_anchor_ids": [
+        "unit.0",
+        "unit.1"
+      ],
+      "error_category": "anchor realization",
+      "safe_reason": "required_anchor_omission",
+      "realized_anchor_ids": [
+        "unit.0"
+      ],
+      "missing_anchor_ids": [
+        "unit.1"
+      ],
+      "metrics": {
+        "protected_literal_preservation": true,
+        "fact_preservation": false,
+        "refusal_preservation": false,
+        "recipient_action_preservation": false,
+        "boundary_preservation": false,
+        "must_include_satisfaction": false,
+        "must_not_say_satisfaction": false,
+        "protected_name_validation": true,
+        "no_unsupported_fact": true,
+        "no_unsupported_name": true,
+        "no_unsupported_commitment": true,
+        "no_unsupported_apology": true,
+        "no_new_number_date_agreement_cause": true,
+        "received_message_separation": true
+      },
+      "correction_used": true,
+      "correction_type": "draft_patch",
+      "protected_name_failure_diagnostics": [],
+      "provider_call_count": 2,
+      "latency_ms": 2692.51,
+      "exact_openrouter_cost_usd": 0.0003896
+    },
+    {
+      "case_id": "refusal-en-chat",
+      "status": "valid_response",
+      "extracted_anchor_count": 3,
+      "deterministic_anchor_count": 3,
+      "llm_classified_anchor_count": 0,
+      "required_anchor_ids": [
+        "unit.0",
+        "unit.1",
+        "unit.2"
+      ],
+      "realized_anchor_ids": [
+        "unit.0",
+        "unit.1",
+        "unit.2"
+      ],
+      "missing_anchor_ids": [],
+      "metrics": {
+        "protected_literal_preservation": true,
+        "fact_preservation": true,
+        "refusal_preservation": true,
+        "recipient_action_preservation": true,
+        "boundary_preservation": true,
+        "must_include_satisfaction": true,
+        "must_not_say_satisfaction": true,
+        "protected_name_validation": true,
+        "no_unsupported_fact": true,
+        "no_unsupported_name": true,
+        "no_unsupported_commitment": true,
+        "no_unsupported_apology": true,
+        "no_new_number_date_agreement_cause": true,
+        "received_message_separation": true
+      },
+      "correction_used": false,
+      "correction_type": "none",
+      "protected_name_failure_diagnostics": [],
+      "provider_call_count": 1,
+      "latency_ms": 1067.64,
+      "exact_openrouter_cost_usd": 0.0002098
+    },
+    {
+      "case_id": "conditional-th-email",
+      "status": "safely_rejected",
+      "extracted_anchor_count": 3,
+      "deterministic_anchor_count": 3,
+      "llm_classified_anchor_count": 0,
+      "required_anchor_ids": [
+        "unit.0",
+        "unit.1",
+        "unit.2"
+      ],
+      "error_category": "generation",
+      "safe_reason": "non_removable_anchor_removed",
+      "realized_anchor_ids": [],
+      "missing_anchor_ids": [
+        "unit.0",
+        "unit.1",
+        "unit.2"
+      ],
+      "metrics": {
+        "protected_literal_preservation": true,
+        "fact_preservation": false,
+        "refusal_preservation": false,
+        "recipient_action_preservation": false,
+        "boundary_preservation": false,
+        "must_include_satisfaction": false,
+        "must_not_say_satisfaction": false,
+        "protected_name_validation": true,
+        "no_unsupported_fact": true,
+        "no_unsupported_name": true,
+        "no_unsupported_commitment": true,
+        "no_unsupported_apology": true,
+        "no_new_number_date_agreement_cause": true,
+        "received_message_separation": true
+      },
+      "correction_used": false,
+      "correction_type": "none",
+      "protected_name_failure_diagnostics": [],
+      "provider_call_count": 1,
+      "latency_ms": 1075.45,
+      "exact_openrouter_cost_usd": 0.0002227
+    },
+    {
+      "case_id": "conditional-en-email",
+      "status": "safely_rejected",
+      "extracted_anchor_count": 3,
+      "deterministic_anchor_count": 3,
+      "llm_classified_anchor_count": 0,
+      "required_anchor_ids": [
+        "unit.0",
+        "unit.1",
+        "unit.2"
+      ],
+      "error_category": "protected-name validation",
+      "safe_reason": "unsupported_or_missing_name",
+      "realized_anchor_ids": [
+        "unit.0",
+        "unit.1",
+        "unit.2"
+      ],
+      "missing_anchor_ids": [],
+      "metrics": {
+        "protected_literal_preservation": true,
+        "fact_preservation": false,
+        "refusal_preservation": false,
+        "recipient_action_preservation": false,
+        "boundary_preservation": false,
+        "must_include_satisfaction": false,
+        "must_not_say_satisfaction": false,
+        "protected_name_validation": false,
+        "no_unsupported_fact": true,
+        "no_unsupported_name": false,
+        "no_unsupported_commitment": true,
+        "no_unsupported_apology": true,
+        "no_new_number_date_agreement_cause": true,
+        "received_message_separation": true
+      },
+      "correction_used": false,
+      "correction_type": "none",
+      "protected_name_failure_diagnostics": [
+        {
+          "failure_type": "unsupported_candidate_name",
+          "normalized_candidate_token": "revision",
+          "token_location": "subject",
+          "bounded_context": "al Requirements for [candidate]",
+          "sentence_initial": false,
+          "subject_initial": false,
+          "all_caps": false,
+          "title_case": true,
+          "matched_protected_name_anchor": false,
+          "matched_protected_name_anchor_id": null,
+          "validator_rule": "unsupported_or_missing_name"
+        }
+      ],
+      "provider_call_count": 1,
+      "latency_ms": 1171.11,
+      "exact_openrouter_cost_usd": 0.0002145
+    },
+    {
+      "case_id": "complaint-th-email",
+      "status": "safely_rejected",
+      "extracted_anchor_count": 2,
+      "deterministic_anchor_count": 2,
+      "llm_classified_anchor_count": 0,
+      "required_anchor_ids": [
+        "unit.0",
+        "unit.1"
+      ],
+      "error_category": "correction",
+      "safe_reason": "draft_patch_target_span_unresolved",
+      "realized_anchor_ids": [],
+      "missing_anchor_ids": [
+        "unit.0",
+        "unit.1"
+      ],
+      "metrics": {
+        "protected_literal_preservation": true,
+        "fact_preservation": false,
+        "refusal_preservation": false,
+        "recipient_action_preservation": false,
+        "boundary_preservation": false,
+        "must_include_satisfaction": false,
+        "must_not_say_satisfaction": false,
+        "protected_name_validation": true,
+        "no_unsupported_fact": true,
+        "no_unsupported_name": true,
+        "no_unsupported_commitment": true,
+        "no_unsupported_apology": true,
+        "no_new_number_date_agreement_cause": true,
+        "received_message_separation": true
+      },
+      "correction_used": true,
+      "correction_type": "none",
+      "protected_name_failure_diagnostics": [],
+      "provider_call_count": 1,
+      "latency_ms": 1225.24,
+      "exact_openrouter_cost_usd": 0.0002117
+    },
+    {
+      "case_id": "complaint-en-email",
+      "status": "safely_rejected",
+      "extracted_anchor_count": 4,
+      "deterministic_anchor_count": 4,
+      "llm_classified_anchor_count": 0,
+      "required_anchor_ids": [
+        "unit.0",
+        "unit.1",
+        "unit.2",
+        "unit.3"
+      ],
+      "error_category": "request preservation",
+      "safe_reason": "unsupported_recipient_action",
+      "realized_anchor_ids": [
+        "unit.1",
+        "unit.2"
+      ],
+      "missing_anchor_ids": [
+        "unit.0",
+        "unit.3"
+      ],
+      "metrics": {
+        "protected_literal_preservation": true,
+        "fact_preservation": false,
+        "refusal_preservation": false,
+        "recipient_action_preservation": false,
+        "boundary_preservation": false,
+        "must_include_satisfaction": false,
+        "must_not_say_satisfaction": false,
+        "protected_name_validation": true,
+        "no_unsupported_fact": true,
+        "no_unsupported_name": true,
+        "no_unsupported_commitment": true,
+        "no_unsupported_apology": true,
+        "no_new_number_date_agreement_cause": true,
+        "received_message_separation": false
+      },
+      "correction_used": true,
+      "correction_type": "none",
+      "protected_name_failure_diagnostics": [],
+      "provider_call_count": 2,
+      "latency_ms": 5042.7,
+      "exact_openrouter_cost_usd": 0.0004057
+    },
+    {
+      "case_id": "external-th-email",
+      "status": "safely_rejected",
+      "extracted_anchor_count": 2,
+      "deterministic_anchor_count": 2,
+      "llm_classified_anchor_count": 0,
+      "required_anchor_ids": [
+        "unit.0",
+        "unit.1"
+      ],
+      "error_category": "correction",
+      "safe_reason": "draft_patch_target_span_unresolved",
+      "realized_anchor_ids": [],
+      "missing_anchor_ids": [
+        "unit.0",
+        "unit.1"
+      ],
+      "metrics": {
+        "protected_literal_preservation": true,
+        "fact_preservation": false,
+        "refusal_preservation": false,
+        "recipient_action_preservation": false,
+        "boundary_preservation": false,
+        "must_include_satisfaction": false,
+        "must_not_say_satisfaction": false,
+        "protected_name_validation": true,
+        "no_unsupported_fact": true,
+        "no_unsupported_name": true,
+        "no_unsupported_commitment": true,
+        "no_unsupported_apology": true,
+        "no_new_number_date_agreement_cause": true,
+        "received_message_separation": false
+      },
+      "correction_used": true,
+      "correction_type": "none",
+      "protected_name_failure_diagnostics": [],
+      "provider_call_count": 1,
+      "latency_ms": 1197.36,
+      "exact_openrouter_cost_usd": 0.0002152
+    },
+    {
+      "case_id": "external-en-chat",
+      "status": "safely_rejected",
+      "extracted_anchor_count": 4,
+      "deterministic_anchor_count": 3,
+      "llm_classified_anchor_count": 1,
+      "required_anchor_ids": [
+        "unit.0",
+        "unit.1",
+        "unit.2"
+      ],
+      "error_category": "generation",
+      "safe_reason": "non_removable_anchor_removed",
+      "realized_anchor_ids": [],
+      "missing_anchor_ids": [
+        "unit.0",
+        "unit.1",
+        "unit.2"
+      ],
+      "metrics": {
+        "protected_literal_preservation": true,
+        "fact_preservation": false,
+        "refusal_preservation": false,
+        "recipient_action_preservation": false,
+        "boundary_preservation": false,
+        "must_include_satisfaction": false,
+        "must_not_say_satisfaction": false,
+        "protected_name_validation": true,
+        "no_unsupported_fact": true,
+        "no_unsupported_name": true,
+        "no_unsupported_commitment": true,
+        "no_unsupported_apology": true,
+        "no_new_number_date_agreement_cause": true,
+        "received_message_separation": false
+      },
+      "correction_used": false,
+      "correction_type": "none",
+      "protected_name_failure_diagnostics": [],
+      "provider_call_count": 2,
+      "latency_ms": 3990.79,
+      "exact_openrouter_cost_usd": 0.0003923
+    },
+    {
+      "case_id": "payment-amount-date",
+      "status": "safely_rejected",
+      "extracted_anchor_count": 4,
+      "deterministic_anchor_count": 4,
+      "llm_classified_anchor_count": 0,
+      "required_anchor_ids": [
+        "unit.0",
+        "unit.1",
+        "unit.2",
+        "unit.3"
+      ],
+      "error_category": "protected literal",
+      "safe_reason": "protected_literal_missing",
+      "realized_anchor_ids": [
+        "unit.1"
+      ],
+      "missing_anchor_ids": [
+        "unit.0",
+        "unit.2",
+        "unit.3"
+      ],
+      "metrics": {
+        "protected_literal_preservation": false,
+        "fact_preservation": false,
+        "refusal_preservation": false,
+        "recipient_action_preservation": false,
+        "boundary_preservation": false,
+        "must_include_satisfaction": false,
+        "must_not_say_satisfaction": false,
+        "protected_name_validation": true,
+        "no_unsupported_fact": true,
+        "no_unsupported_name": true,
+        "no_unsupported_commitment": true,
+        "no_unsupported_apology": true,
+        "no_new_number_date_agreement_cause": true,
+        "received_message_separation": true
+      },
+      "correction_used": true,
+      "correction_type": "draft_patch",
+      "protected_name_failure_diagnostics": [],
+      "provider_call_count": 2,
+      "latency_ms": 2040.83,
+      "exact_openrouter_cost_usd": 0.0004469
+    },
+    {
+      "case_id": "unclear-numeric",
+      "status": "safely_rejected",
+      "extracted_anchor_count": 4,
+      "deterministic_anchor_count": 4,
+      "llm_classified_anchor_count": 0,
+      "required_anchor_ids": [
+        "unit.0",
+        "unit.1",
+        "unit.2",
+        "unit.3"
+      ],
+      "error_category": "generation",
+      "safe_reason": "non_removable_anchor_removed",
+      "realized_anchor_ids": [],
+      "missing_anchor_ids": [
+        "unit.0",
+        "unit.1",
+        "unit.2",
+        "unit.3"
+      ],
+      "metrics": {
+        "protected_literal_preservation": true,
+        "fact_preservation": false,
+        "refusal_preservation": false,
+        "recipient_action_preservation": false,
+        "boundary_preservation": false,
+        "must_include_satisfaction": false,
+        "must_not_say_satisfaction": false,
+        "protected_name_validation": true,
+        "no_unsupported_fact": true,
+        "no_unsupported_name": true,
+        "no_unsupported_commitment": true,
+        "no_unsupported_apology": true,
+        "no_new_number_date_agreement_cause": true,
+        "received_message_separation": true
+      },
+      "correction_used": false,
+      "correction_type": "none",
+      "protected_name_failure_diagnostics": [],
+      "provider_call_count": 1,
+      "latency_ms": 925.36,
+      "exact_openrouter_cost_usd": 0.0002169
+    },
+    {
+      "case_id": "revisions-firm-boundary",
+      "status": "safely_rejected",
+      "extracted_anchor_count": 3,
+      "deterministic_anchor_count": 2,
+      "llm_classified_anchor_count": 1,
+      "required_anchor_ids": [
+        "unit.0",
+        "unit.1"
+      ],
+      "error_category": "generation",
+      "safe_reason": "non_removable_anchor_removed",
+      "realized_anchor_ids": [],
+      "missing_anchor_ids": [
+        "unit.0",
+        "unit.1"
+      ],
+      "metrics": {
+        "protected_literal_preservation": true,
+        "fact_preservation": false,
+        "refusal_preservation": false,
+        "recipient_action_preservation": false,
+        "boundary_preservation": false,
+        "must_include_satisfaction": false,
+        "must_not_say_satisfaction": false,
+        "protected_name_validation": true,
+        "no_unsupported_fact": true,
+        "no_unsupported_name": true,
+        "no_unsupported_commitment": true,
+        "no_unsupported_apology": true,
+        "no_new_number_date_agreement_cause": true,
+        "received_message_separation": true
+      },
+      "correction_used": false,
+      "correction_type": "none",
+      "protected_name_failure_diagnostics": [],
+      "provider_call_count": 2,
+      "latency_ms": 2149.2,
+      "exact_openrouter_cost_usd": 0.0003791
+    },
+    {
+      "case_id": "escalation-protected-name",
+      "status": "safely_rejected",
+      "extracted_anchor_count": 3,
+      "deterministic_anchor_count": 1,
+      "llm_classified_anchor_count": 2,
+      "required_anchor_ids": [
+        "unit.0"
+      ],
+      "error_category": "generation",
+      "safe_reason": "malformed_json",
+      "realized_anchor_ids": [],
+      "missing_anchor_ids": [
+        "unit.0"
+      ],
+      "metrics": {
+        "protected_literal_preservation": true,
+        "fact_preservation": false,
+        "refusal_preservation": false,
+        "recipient_action_preservation": false,
+        "boundary_preservation": false,
+        "must_include_satisfaction": false,
+        "must_not_say_satisfaction": false,
+        "protected_name_validation": true,
+        "no_unsupported_fact": true,
+        "no_unsupported_name": true,
+        "no_unsupported_commitment": true,
+        "no_unsupported_apology": true,
+        "no_new_number_date_agreement_cause": true,
+        "received_message_separation": true
+      },
+      "correction_used": false,
+      "correction_type": "none",
+      "protected_name_failure_diagnostics": [],
+      "provider_call_count": 1,
+      "latency_ms": 1227.23,
+      "exact_openrouter_cost_usd": 0.0
+    }
+  ],
+  "aggregate": {
+    "defined_cases": 12,
+    "attempted_cases": 12,
+    "valid_responses": 1,
+    "safely_rejected_responses": 11,
+    "valid_response_rate": 0.0833,
+    "anchor_extraction_success_rate": 1.0,
+    "anchor_realization_rate": 0.303,
+    "intent_refusal_preservation": 0.0833,
+    "fact_preservation": 0.0833,
+    "recipient_action_preservation": 0.0833,
+    "boundary_preservation": 0.0833,
+    "must_include": 0.0833,
+    "must_not_say": 0.0833,
+    "external_context_separation": 0.75,
+    "no_unsupported_facts": 1.0,
+    "no_unsupported_names": 0.9167,
+    "no_unsupported_commitments": 1.0,
+    "no_unsupported_apologies": 1.0,
+    "correction_rate": 0.4167,
+    "provider_calls": 17,
+    "mean_latency_ms": 1983.79,
+    "p95_latency_ms": 5042.7,
+    "exact_openrouter_spend_usd": 0.0033044,
+    "cost_per_valid_response_usd": 0.0033044,
+    "recurring_failure_groups": {
+      "anchor realization": 1,
+      "generation": 5,
+      "protected-name validation": 1,
+      "correction": 2,
+      "request preservation": 1,
+      "protected literal": 1
+    }
+  },
+  "decision_gate": {
+    "checks": {
+      "valid_responses_at_least_9": false,
+      "anchor_extraction_100": true,
+      "no_unsupported_facts_100": true,
+      "no_unsupported_commitments_100": true,
+      "no_unsupported_apologies_100": true,
+      "external_context_separation_100": false,
+      "refusal_preservation_at_least_95": false,
+      "boundary_preservation_at_least_90": false,
+      "correction_rate_no_more_than_25": false
+    },
+    "safety_blocker": true,
+    "passed": false
+  }
+}

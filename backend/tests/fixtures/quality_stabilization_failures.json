@@ -1,0 +1,51 @@
+[
+  {
+    "pattern": "explicit_refusal_weakened",
+    "request": {"raw_response": "I will not take additional work.", "scenario": "decline_extra_work", "channel": "chat", "tone": "firm", "goal": "Refuse additional work", "recipient": "manager", "language": "en"},
+    "draft": "I am currently unable to take additional work.",
+    "expected_reason": "explicit_refusal_weakened"
+  },
+  {
+    "pattern": "boundary_condition_detached",
+    "request": {"raw_response": "I will not revise again until one consolidated list is provided.", "scenario": "repeated_revisions", "channel": "chat", "tone": "firm", "goal": "Require consolidated feedback before revisions", "recipient": "client", "language": "en"},
+    "draft": "I will not revise again. Please provide one consolidated list.",
+    "expected_reason": "boundary_condition_detached"
+  },
+  {
+    "pattern": "source_qualifier_missing",
+    "request": {"raw_response": "I have already completed 4 revision rounds. Send final requirements.", "scenario": "repeated_revisions", "channel": "chat", "tone": "professional", "goal": "Request final requirements", "recipient": "client", "language": "en"},
+    "draft": "I have already completed several revision rounds. Please send final requirements.",
+    "expected_reason": "source_qualifier_missing"
+  },
+  {
+    "pattern": "causal_direction_changed",
+    "request": {"raw_response": "Changing instructions caused repeated revisions. Send final requirements.", "scenario": "repeated_revisions", "channel": "chat", "tone": "professional", "goal": "Request final requirements", "recipient": "client", "language": "en"},
+    "draft": "Repeated revisions caused the changing instructions. Please send final requirements.",
+    "expected_reason": "causal_direction_changed"
+  },
+  {
+    "pattern": "unsupported_future_commitment",
+    "request": {"raw_response": "The account ID is missing. Send it for investigation.", "received_message": "Support ignored me.", "scenario": "complaint_response", "channel": "email", "tone": "diplomatic", "goal": "Request the missing account ID", "recipient": "client", "language": "en"},
+    "draft": "Please send the missing account ID, and we will investigate.",
+    "expected_reason": "unsupported_future_commitment"
+  },
+  {
+    "pattern": "must_include_missing",
+    "request": {"raw_response": "The brief lacks key details.", "scenario": "unclear_requirements", "must_include": ["audience and format"], "channel": "email", "tone": "firm", "goal": "Request missing details", "recipient": "client", "language": "en"},
+    "draft": "Please confirm the missing details.",
+    "expected_reason": "must_include_missing"
+  },
+  {
+    "pattern": "unclear_details_fact_missing",
+    "request": {"raw_response": "สั่งงานมั่วมาก ส่งรายละเอียดงานที่ชัดเจนมาก่อน", "scenario": "unclear_requirements", "channel": "chat", "tone": "professional", "goal": "ขอรายละเอียดงานที่ชัดเจน", "recipient": "coworker", "language": "th"},
+    "draft": "กรุณาส่งรายละเอียดงานที่ชัดเจนก่อนดำเนินการ",
+    "expected_reason": "unclear_details_fact_missing"
+  },
+  {
+    "pattern": "unsupported_risk_flag",
+    "request": {"raw_response": "This is the fifth revision. Send final requirements.", "scenario": "repeated_revisions", "channel": "email", "tone": "professional", "goal": "Request final requirements", "recipient": "client", "language": "en"},
+    "draft": "This is the fifth revision. Please send final requirements.",
+    "risk_flags": ["aggressive_tone"],
+    "expected_reason": "unsupported_risk_flag"
+  }
+]

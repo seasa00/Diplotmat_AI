@@ -21,7 +21,7 @@
   },
   "corrected_draft": {
     "subject": "Request for supporting records",
-    "body": "I have not verified the cause of the delay. Please provide the supporting records."
+    "body": "I have not verified the cause of the delay. Please provide the supporting records before I respond further."
   },
   "expected_reason": "unsupported_future_commitment",
   "expected_field_path": "draft.body",

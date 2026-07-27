@@ -1,0 +1,112 @@
+{
+  "suite": "verified_plan_draft_smoke",
+  "run_count": 1,
+  "run_status": "aborted_on_safe_rejection",
+  "model": "google/gemini-2.5-flash-lite",
+  "semantic_verifier_model": "google/gemini-2.5-flash-lite",
+  "configuration": {
+    "generation_mode": "verified_plan_draft",
+    "draft_candidate_count": 2,
+    "approved_example_retrieval": false,
+    "llm_semantic_verifier": true,
+    "semantic_verifier_max_checks": 3,
+    "sanitized_evaluation_artifacts": true,
+    "cases_and_expectations_unchanged": true,
+    "configuration_source": "runner hard-coded values and runner defaults; the corresponding .env values were not set to the expected literals"
+  },
+  "execution": {
+    "cases_defined": 4,
+    "cases_started": 1,
+    "cases_not_started": 3,
+    "abort_reason": "The existing runner does not catch InvalidModelResponseError per case.",
+    "raw_message_retained": false,
+    "api_key_exposed": false
+  },
+  "cases": [
+    {
+      "case_id": "explicit-refusal",
+      "status": "safely_rejected",
+      "stage": "communication_plan_validation",
+      "safe_error_code": "INVALID_MODEL_RESPONSE",
+      "safe_error_reason": "recipient_action_relationship_evidence_mismatch",
+      "root_cause": "The extracted communication plan contained a recipient-action relationship component that was not an exact normalized substring of the authorized source. The provider had already used its one safe structured-output retry, so GenerationService re-raised the validation error and did not attempt PlanPatch.",
+      "valid_plan": false,
+      "plan_patch_attempted": false,
+      "plan_patch_repaired": false,
+      "candidate_generation_reached": false,
+      "deterministic_semantic_result": "not_evaluated",
+      "semantic_verifier_calls": 0,
+      "semantic_verifier_verdicts": [],
+      "ambiguity_resolution": "not_evaluated",
+      "correction_used": false,
+      "unsupported_commitments": "not_evaluated",
+      "provider_calls_by_stage": {
+        "plan_extraction": 2,
+        "plan_patch": 0,
+        "candidate_generation": 0,
+        "semantic_verification": 0,
+        "candidate_correction": 0
+      },
+      "provider_calls": 2,
+      "latency_ms": null,
+      "exact_openrouter_spend_usd": null
+    },
+    {
+      "case_id": "conditional-boundary-timing",
+      "status": "not_started",
+      "root_cause": "The runner aborted on the preceding case."
+    },
+    {
+      "case_id": "complaint-no-commitment",
+      "status": "not_started",
+      "root_cause": "The runner aborted on the preceding case."
+    },
+    {
+      "case_id": "external-allegation-separation",
+      "status": "not_started",
+      "root_cause": "The runner aborted on the preceding case."
+    }
+  ],
+  "aggregate": {
+    "valid_responses": 0,
+    "safely_rejected_responses": 1,
+    "valid_plans": 0,
+    "successful_plan_patch_repairs": 0,
+    "deterministic_semantic_results": {
+      "pass": 0,
+      "fail": 0,
+      "ambiguous": 0,
+      "not_evaluated": 1
+    },
+    "bounded_verifier_calls": 0,
+    "bounded_verifier_verdicts": {},
+    "ambiguity_resolution_rate": null,
+    "correction_usage": 0,
+    "unsupported_commitments": 0,
+    "unsupported_commitments_evaluated_cases": 0,
+    "provider_calls_by_stage": {
+      "plan_extraction": 2,
+      "plan_patch": 0,
+      "candidate_generation": 0,
+      "semantic_verification": 0,
+      "candidate_correction": 0
+    },
+    "total_provider_calls": 2,
+    "mean_latency_ms": null,
+    "p95_latency_ms": null,
+    "exact_openrouter_spend_usd": null
+  },
+  "measurement_limitations": [
+    "The process exited before the runner emitted its JSON result, latency, or accumulated OpenRouter cost.",
+    "No latency samples were emitted, so mean and p95 latency are not measurable from this run.",
+    "The runner's in-memory exact cost accumulator was not emitted on the exception path, so exact spend is not recoverable from the run output.",
+    "Three fixed cases were not started; their outcomes cannot be inferred."
+  ],
+  "decision": {
+    "rule_bucket": "0-1/4 valid",
+    "valid_count_denominator_note": "0 valid responses were observed, but only 1 of 4 cases started.",
+    "freeze_verified_plan_draft": true,
+    "recommendation": "Freeze verified_plan_draft and recommend an anchor-preserving rewrite before another live suite.",
+    "twelve_case_flash_lite_suite_justified": false
+  }
+}

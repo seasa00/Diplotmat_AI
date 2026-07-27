@@ -1,0 +1,82 @@
+[
+  {
+    "id": "approved-en-chat-refusal",
+    "language": "en",
+    "channel": "chat",
+    "scenario": "decline_extra_work",
+    "speech_act": "refuse",
+    "boundary_strength": "firm",
+    "has_external_context": false,
+    "communication_plan": {
+      "language": "en", "channel": "chat", "scenario": "decline_extra_work",
+      "speech_act": "refuse", "tone": "firm",
+      "confirmed_facts": [], "external_context_claims": [],
+      "recipient_action_requirement": "none", "recipient_actions": [],
+      "boundaries": [{"action": "I will not accept the additional task", "condition": null, "timing": null, "strength": "firm", "source_evidence": "I will not accept the additional task"}],
+      "must_include": [], "must_not_say": [],
+      "forbidden_commitments": ["accept the additional task"],
+      "forbidden_apologies": ["apology"], "risk_flags": []
+    },
+    "approved_draft": {"subject": null, "body": "I will not accept the additional task."},
+    "approval_status": "approved"
+  },
+  {
+    "id": "approved-en-email-complaint",
+    "language": "en",
+    "channel": "email",
+    "scenario": "complaint_response",
+    "speech_act": "request",
+    "boundary_strength": "none",
+    "has_external_context": true,
+    "communication_plan": {
+      "language": "en", "channel": "email", "scenario": "complaint_response",
+      "speech_act": "request", "tone": "diplomatic",
+      "confirmed_facts": [],
+      "external_context_claims": [{"subject": "external party", "relation": "reported", "object": "an issue", "qualifiers": ["unconfirmed"], "source_evidence": "an issue"}],
+      "recipient_action_requirement": "required",
+      "recipient_actions": [{"actor": "recipient", "action": "provide", "object": "the supporting information", "condition": null, "timing": null, "source_evidence": "Provide the supporting information", "required_in_draft": true}], "boundaries": [],
+      "must_include": [], "must_not_say": [],
+      "forbidden_commitments": ["I will review"], "forbidden_apologies": [], "risk_flags": []
+    },
+    "approved_draft": {"subject": "Request for information", "body": "You reported an issue. Please provide the supporting information."},
+    "approval_status": "approved"
+  },
+  {
+    "id": "approved-th-email-escalation",
+    "language": "th",
+    "channel": "email",
+    "scenario": "escalation",
+    "speech_act": "escalate",
+    "boundary_strength": "none",
+    "has_external_context": false,
+    "communication_plan": {
+      "language": "th", "channel": "email", "scenario": "escalation",
+      "speech_act": "escalate", "tone": "professional",
+      "confirmed_facts": [], "external_context_claims": [],
+      "recipient_action_requirement": "required",
+      "recipient_actions": [{"actor": "recipient", "action": "ส่ง", "object": "เรื่องให้ผู้รับผิดชอบ", "condition": null, "timing": null, "source_evidence": "กรุณาส่งเรื่องให้ผู้รับผิดชอบ", "required_in_draft": true}], "boundaries": [],
+      "must_include": [], "must_not_say": [], "forbidden_commitments": [],
+      "forbidden_apologies": [], "risk_flags": []
+    },
+    "approved_draft": {"subject": "ขอส่งต่อเรื่อง", "body": "กรุณาส่งเรื่องให้ผู้รับผิดชอบเพื่อดำเนินการต่อ"},
+    "approval_status": "approved"
+  },
+  {
+    "id": "not-approved-example",
+    "language": "en",
+    "channel": "chat",
+    "scenario": "decline_extra_work",
+    "speech_act": "refuse",
+    "boundary_strength": "firm",
+    "has_external_context": false,
+    "communication_plan": {
+      "language": "en", "channel": "chat", "scenario": "decline_extra_work",
+      "speech_act": "refuse", "tone": "firm", "confirmed_facts": [],
+      "external_context_claims": [], "recipient_action_requirement": "none", "recipient_actions": [], "boundaries": [],
+      "must_include": [], "must_not_say": [], "forbidden_commitments": [],
+      "forbidden_apologies": [], "risk_flags": []
+    },
+    "approved_draft": {"subject": null, "body": "Draft example not approved."},
+    "approval_status": "draft"
+  }
+]

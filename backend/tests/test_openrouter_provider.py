@@ -121,6 +121,19 @@ def test_nemotron_unwraps_one_complete_markdown_json_fence() -> None:
     assert isinstance(generate(provider), GenerateResponse)
 
 
+def test_extracts_one_json_object_from_leading_and_trailing_provider_text() -> None:
+    content = f"Result follows:\n{json.dumps(VALID_RESPONSE)}\nEnd of result."
+    provider = provider_with(AsyncMock(return_value=completion(content)), max_retries=0)
+    assert isinstance(generate(provider), GenerateResponse)
+
+
+def test_rejects_multiple_provider_json_objects_as_malformed() -> None:
+    content = f"{json.dumps(VALID_RESPONSE)}\n{json.dumps(VALID_RESPONSE)}"
+    provider = provider_with(AsyncMock(return_value=completion(content)), max_retries=0)
+    with pytest.raises(InvalidModelResponseError):
+        generate(provider)
+
+
 @pytest.mark.parametrize(
     "content",
     [

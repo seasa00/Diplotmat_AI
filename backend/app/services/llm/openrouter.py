@@ -176,7 +176,19 @@ class OpenRouterProvider(LLMProvider):
         match = _COMPLETE_JSON_FENCE.fullmatch(normalized)
         if match:
             normalized = match.group("content").strip()
-        return normalized
+        start = normalized.find("{")
+        if start < 0:
+            return normalized
+        try:
+            value, end = json.JSONDecoder().raw_decode(normalized[start:])
+        except ValueError:
+            return normalized
+        if not isinstance(value, dict):
+            return normalized
+        trailing = normalized[start + end :].strip()
+        if "{" in trailing or "}" in trailing:
+            return normalized
+        return normalized[start : start + end]
 
     @staticmethod
     def build_correction_prompt(
@@ -192,7 +204,9 @@ class OpenRouterProvider(LLMProvider):
             "Markdown fence or surrounding prose. Do not add or invent field values. "
             "Do not imply a prior agreement or discussion, including 'as agreed', "
             "'ตามข้อตกลง', or 'ตามที่ตกลงไว้', unless the "
-            "source explicitly states it. "
+            "source explicitly states it. The affected field must satisfy the "
+            "required schema property. Do not introduce new facts, commitments, "
+            "dates, names, or amounts while correcting it. "
             f"JSON Schema: {schema}\nValidation error: {error}"
         )
 

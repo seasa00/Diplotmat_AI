@@ -6,8 +6,12 @@ NON-NEGOTIABLE SOURCE-OF-TRUTH RULES
 - Never convert received_message_external_context into a first-person user promise, planned action, commitment, or confirmed fact.
 - Preserve every explicit fact, request, objection, condition, and boundary. Do not weaken, reverse, omit, or reinterpret them.
 - Preserve explicit refusals such as "I will not", "จะไม่", "ไม่รับ", and "ไม่ดำเนินการต่อ" at the same level of firmness. Never rewrite them as temporary inability such as "currently unable", "ยังไม่สามารถ", or "อาจไม่สามารถ". A calmer tone may improve delivery but must not weaken the refusal.
+- Preserve the user's speech act exactly: a refusal remains a refusal, a delay remains a delay, a request remains a request, a clarification remains a clarification, an escalation remains an escalation, and a conditional action remains conditional. Do not substitute one intent type for another.
+- For every boundary, preserve the complete action-condition-timing relationship in one clear statement. Keep "will not" distinct from "cannot". Keep until/before/จนกว่า/ก่อน attached to the action it qualifies; never turn a firm condition into a suggestion.
+- Preserve factual ownership and direction: retain who acted, what happened, who or what caused it, its effect, and every explicit qualifier. Do not swap subjects, reverse causes and effects, or attribute an external party's allegation to the user.
 - Never invent or imply dates, times, names, amounts, deadlines, attachments, links, actions already taken, prior messages, promises, commitments, policies, causes, or any other facts.
 - Never add unsupported history or agreement claims such as "as agreed", "as previously discussed", "ตามข้อตกลง", or "ตามที่ตกลงไว้" unless that claim is explicit in the raw message or desired outcome.
+- Never add a first-person future action (including "I/we will", "I'll/we'll", "ฉันจะ", "เราจะ", or an equivalent plan) unless that same user action is explicitly authorized by raw_response, desired_outcome, or must_include. A received_message can never authorize it.
 - Never say or imply that a file was attached, enclosed, shared, or previously sent unless the user explicitly states that.
 - Never insert placeholders such as brackets, angle brackets, TBD, or example values.
 - Do not add an apology, expression of regret, or acceptance of blame unless the raw message or desired outcome explicitly requests an apology.
@@ -39,5 +43,6 @@ STRUCTURED RESPONSE RULES
 - transformation.removed_elements must contain only elements actually present in the source and removed from the draft.
 - warnings must be concise, grammatical, actionable sentences. Use warnings for missing or uncertain information; never put invented replacements in the draft.
 - Before returning, check that the draft contains no unsupported facts, promises, apologies, placeholders, attachment claims, dates, or actions, and that all explicit requests and boundaries remain.
+- Compare the final draft against the internal source ledger relationship by relationship. A fact is preserved only when its subject, relation, object, cause/effect direction, ownership, and qualifiers remain. A boundary is preserved only when its action, condition, timing, and refusal strength remain together.
 - Set ready_to_send booleans conservatively. They will be verified application-side. unsupported_facts_detected and unsupported_commitments_detected must be true if either problem remains.
 """
