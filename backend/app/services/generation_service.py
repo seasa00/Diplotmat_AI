@@ -150,24 +150,56 @@ class GenerationService:
             response_model=EditPlan,
             retry_allowed=False,
         )
-        self._edit_plan_validator.validate(request.raw_response, plan)
+        self._edit_plan_validator.validate(request.raw_response, plan, request=request)
         body = self._edit_plan_validator.assemble(plan)
         if not body:
             raise InvalidModelResponseError("edit_rewrite_empty_body")
         subject = self._edit_plan_validator.subject_for(request)
         kept = [
-            span.text for span, operation in zip(plan.spans, plan.operations)
+            (operation.replacement_text or span.text)
+            for span, operation in zip(plan.spans, plan.operations)
             if operation.operation != "delete"
         ]
         removed = [
             span.text for span, operation in zip(plan.spans, plan.operations)
             if operation.operation == "delete"
         ]
+        classifications = [
+            self._edit_plan_validator.classify_span(span.text)
+            for span in plan.spans
+        ]
+        kept_pairs = [
+            ((operation.replacement_text or span.text), kind)
+            for span, operation, kind in zip(plan.spans, plan.operations, classifications)
+            if operation.operation != "delete"
+        ]
+        actions = [text for text, kind in kept_pairs if kind == "request"]
+        boundaries = [
+            span.text for span, kind in zip(plan.spans, classifications)
+            if kind in {"refusal", "boundary", "condition"}
+        ]
+        emotions = [
+            kind for kind in classifications
+            if kind in {"emotional_expression", "personal_attack"}
+        ]
+        must_include_satisfied = all(
+            self._edit_plan_validator._normalize(item)
+            in self._edit_plan_validator._normalize(body)
+            for item in request.must_include
+        )
+        must_not_say_satisfied = not any(
+            self._edit_plan_validator._normalize(item)
+            in self._edit_plan_validator._normalize(body)
+            for item in request.must_not_say
+        )
         return GenerateResponse(
             draft=Draft(subject=subject, body=body),
             analysis=MessageAnalysis(
-                emotions=[], original_intent=request.goal, facts=[],
-                requested_actions=[request.goal], boundaries=[], risk_flags=[],
+                emotions=emotions, original_intent=request.goal,
+                facts=[span.text for span, kind in zip(plan.spans, classifications)
+                       if kind in {"fact", "complaint"}],
+                requested_actions=actions, boundaries=boundaries,
+                risk_flags=emotions,
             ),
             transformation={
                 "preserved_points": kept,
@@ -175,8 +207,9 @@ class GenerationService:
             },
             warnings=[],
             ready_to_send=ReadyToSend(
-                has_clear_action=False, boundaries_preserved=False,
-                must_include_satisfied=False, must_not_say_satisfied=False,
+                has_clear_action=bool(actions), boundaries_preserved=bool(boundaries),
+                must_include_satisfied=must_include_satisfied,
+                must_not_say_satisfied=must_not_say_satisfied,
                 unsupported_facts_detected=False,
                 unsupported_commitments_detected=False,
             ),
