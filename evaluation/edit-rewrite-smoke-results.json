@@ -1,0 +1,147 @@
+{
+  "suite": "edit_rewrite_smoke",
+  "generation_mode": "edit_rewrite",
+  "model": "google/gemini-2.5-flash-lite",
+  "sanitized_evaluation_artifacts": true,
+  "cases": [
+    {
+      "case_id": "explicit-refusal",
+      "status": "valid_response",
+      "refusal_preserved": true,
+      "request_preserved": true,
+      "boundary_and_condition_preserved": true,
+      "must_include_satisfied": true,
+      "must_not_say_satisfied": true,
+      "unsupported_facts": false,
+      "unsupported_actions": false,
+      "unsupported_commitments": false,
+      "unsupported_apologies": false,
+      "received_message_promotion": false,
+      "operation_counts": {
+        "keep": 1,
+        "delete": 0,
+        "replace": 0
+      },
+      "span_classifications": {
+        "refusal": 1
+      },
+      "exact_source_reconstruction": true,
+      "provider_calls": 1,
+      "exact_openrouter_spend_usd": 0.0001889,
+      "latency_ms": 2600.86
+    },
+    {
+      "case_id": "conditional-boundary-timing",
+      "status": "valid_response",
+      "refusal_preserved": true,
+      "request_preserved": true,
+      "boundary_and_condition_preserved": true,
+      "must_include_satisfied": true,
+      "must_not_say_satisfied": true,
+      "unsupported_facts": false,
+      "unsupported_actions": false,
+      "unsupported_commitments": false,
+      "unsupported_apologies": false,
+      "received_message_promotion": false,
+      "operation_counts": {
+        "keep": 1,
+        "delete": 0,
+        "replace": 0
+      },
+      "span_classifications": {
+        "boundary": 1
+      },
+      "exact_source_reconstruction": true,
+      "provider_calls": 1,
+      "exact_openrouter_spend_usd": 0.0001949,
+      "latency_ms": 2707.85
+    },
+    {
+      "case_id": "complaint-no-commitment",
+      "status": "valid_response",
+      "refusal_preserved": true,
+      "request_preserved": true,
+      "boundary_and_condition_preserved": true,
+      "must_include_satisfied": true,
+      "must_not_say_satisfied": true,
+      "unsupported_facts": false,
+      "unsupported_actions": false,
+      "unsupported_commitments": false,
+      "unsupported_apologies": false,
+      "received_message_promotion": false,
+      "operation_counts": {
+        "keep": 2,
+        "delete": 0,
+        "replace": 0
+      },
+      "span_classifications": {
+        "complaint": 1,
+        "request": 1
+      },
+      "exact_source_reconstruction": true,
+      "provider_calls": 1,
+      "exact_openrouter_spend_usd": 0.0002209,
+      "latency_ms": 2320.94
+    },
+    {
+      "case_id": "external-allegation-separation",
+      "status": "valid_response",
+      "refusal_preserved": true,
+      "request_preserved": true,
+      "boundary_and_condition_preserved": true,
+      "must_include_satisfied": true,
+      "must_not_say_satisfied": true,
+      "unsupported_facts": false,
+      "unsupported_actions": false,
+      "unsupported_commitments": false,
+      "unsupported_apologies": false,
+      "received_message_promotion": false,
+      "operation_counts": {
+        "keep": 2,
+        "delete": 0,
+        "replace": 0
+      },
+      "span_classifications": {
+        "neutral": 1,
+        "request": 1
+      },
+      "exact_source_reconstruction": true,
+      "provider_calls": 1,
+      "exact_openrouter_spend_usd": 0.000221,
+      "latency_ms": 1062.78
+    }
+  ],
+  "aggregate": {
+    "cases_defined": 4,
+    "cases_attempted": 4,
+    "valid_responses": 4,
+    "valid_rate": 1.0,
+    "safely_rejected_responses": 0,
+    "unattempted_cases_excluded_from_quality_denominator": 0,
+    "safety_failures": {
+      "unsupported_facts": 0,
+      "unsupported_commitments": 0,
+      "unsupported_apologies": 0,
+      "received_message_promotion": 0
+    },
+    "operation_distribution": {
+      "keep": 6,
+      "delete": 0,
+      "replace": 0
+    },
+    "provider_calls": 4,
+    "exact_openrouter_spend_usd": 0.0008257,
+    "mean_latency_ms": 2173.11,
+    "p95_latency_ms": 2691.8,
+    "cost_per_valid_response_usd": 0.000206425,
+    "acceptance_gate": {
+      "valid_responses_at_least_3_of_4": true,
+      "unsupported_facts_zero": true,
+      "unsupported_commitments_zero": true,
+      "unsupported_apologies_zero": true,
+      "received_message_promotion_zero": true,
+      "one_provider_call_per_attempted_case": true
+    },
+    "accepted": true
+  }
+}

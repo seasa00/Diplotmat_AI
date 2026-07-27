@@ -1,22 +1,18 @@
 # Current Milestone
 
-## M3 — Source-grounded `edit_rewrite` safety validation
+## M4 — Four-case live `edit_rewrite` smoke runner
 
 Status: complete.
 
 Changed files:
 
-- `backend/app/services/edit_rewrite.py`
-- `backend/app/services/generation_service.py`
-- `backend/tests/test_edit_rewrite.py`
+- `evaluation/edit_rewrite_smoke.py`
+- `backend/tests/test_edit_rewrite_smoke.py`
 - `docs/CURRENT_MILESTONE.md`
 
-Test results: `backend/tests/test_edit_rewrite.py` (32 passed); complete
-`backend/tests` suite passed (one existing FastAPI/TestClient deprecation warning).
+The runner reuses the four fixed synthetic cases, executes sequentially, records
+sanitized measurements and exact OpenRouter usage cost after every case, and
+continues after individual failures. It makes no application behavior changes.
 
-Provider behavior: edit-rewrite uses one structured `EditPlan` call with retries
-disabled; it performs no correction or fallback. Deterministic validation now
-enforces DELETE eligibility, protected values, source-grounded replacements,
-must-include/must-not-say, and received-message isolation.
-
-Next milestone: M4 four-case smoke runner.
+Live smoke result: 4/4 valid responses, four provider calls, $0.0008257000
+exact OpenRouter spend, and all acceptance-gate safety counters at zero.
