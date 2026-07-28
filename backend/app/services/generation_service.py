@@ -142,40 +142,85 @@ class GenerationService:
         self, request: GenerateRequest
     ) -> GenerateResponse:
         source_plan = self._edit_plan_validator.source_plan(request.raw_response)
-        plan = await self._provider.generate_structured(
-            system_prompt=self._prompt_builder.build_system_prompt(),
-            user_prompt=self._prompt_builder.build_edit_rewrite_prompt(
-                request, source_plan
-            ),
-            response_model=EditPlan,
-            retry_allowed=False,
-        )
-        self._edit_plan_validator.validate(request.raw_response, plan, request=request)
-        body = self._edit_plan_validator.assemble(plan)
+        try:
+            plan = await self._provider.generate_structured(
+                system_prompt=self._prompt_builder.build_system_prompt(),
+                user_prompt=self._prompt_builder.build_edit_rewrite_prompt(
+                    request, source_plan
+                ),
+                response_model=EditPlan,
+                retry_allowed=False,
+            )
+        except InvalidModelResponseError as exc:
+            if self._enable_diagnostics:
+                diagnostics = getattr(exc, "sanitized_diagnostics", None)
+                if isinstance(diagnostics, dict):
+                    self.last_verified_metrics = {
+                        "edit_rewrite_diagnostics": (diagnostics,)
+                    }
+                else:
+                    self.last_verified_metrics = {"edit_rewrite_diagnostics": ({
+                        "failure_stage": "provider_structured_output",
+                        "parse_category": "unknown",
+                        "http_status": None,
+                        "response_content_type": None,
+                        "response_length": None,
+                        "pydantic_error_type": None,
+                        "pydantic_error_count": 0,
+                    },)}
+            raise
+
+        try:
+            normalized_plan = self._edit_plan_validator.validate(
+                request.raw_response, plan, request=request
+            )
+        except InvalidModelResponseError:
+            if self._enable_diagnostics:
+                self.last_verified_metrics = {
+                    "edit_rewrite_diagnostics": self._edit_plan_validator.last_diagnostics
+                }
+            raise
+        operation_counts = {
+            operation_type: sum(
+                operation.operation.value == operation_type
+                for operation in normalized_plan.operations
+            )
+            for operation_type in ("keep", "delete", "replace")
+        }
+        self.last_verified_metrics = {
+            "edit_rewrite_operation_counts": operation_counts,
+        }
+        body = self._edit_plan_validator.assemble(normalized_plan)
         if not body:
             raise InvalidModelResponseError("edit_rewrite_empty_body")
         subject = self._edit_plan_validator.subject_for(request)
         kept = [
             (operation.replacement_text or span.text)
-            for span, operation in zip(plan.spans, plan.operations)
+            for span, operation in zip(
+                normalized_plan.spans, normalized_plan.operations
+            )
             if operation.operation != "delete"
         ]
         removed = [
-            span.text for span, operation in zip(plan.spans, plan.operations)
+            span.text for span, operation in zip(
+                normalized_plan.spans, normalized_plan.operations
+            )
             if operation.operation == "delete"
         ]
         classifications = [
             self._edit_plan_validator.classify_span(span.text)
-            for span in plan.spans
+            for span in normalized_plan.spans
         ]
         kept_pairs = [
             ((operation.replacement_text or span.text), kind)
-            for span, operation, kind in zip(plan.spans, plan.operations, classifications)
+            for span, operation, kind in zip(
+                normalized_plan.spans, normalized_plan.operations, classifications
+            )
             if operation.operation != "delete"
         ]
         actions = [text for text, kind in kept_pairs if kind == "request"]
         boundaries = [
-            span.text for span, kind in zip(plan.spans, classifications)
+            span.text for span, kind in zip(normalized_plan.spans, classifications)
             if kind in {"refusal", "boundary", "condition"}
         ]
         emotions = [
@@ -196,7 +241,7 @@ class GenerationService:
             draft=Draft(subject=subject, body=body),
             analysis=MessageAnalysis(
                 emotions=emotions, original_intent=request.goal,
-                facts=[span.text for span, kind in zip(plan.spans, classifications)
+                facts=[span.text for span, kind in zip(normalized_plan.spans, classifications)
                        if kind in {"fact", "complaint"}],
                 requested_actions=actions, boundaries=boundaries,
                 risk_flags=emotions,
