@@ -27,8 +27,8 @@
       "unsupported_apologies": false,
       "unsupported_commitments": false,
       "provider_calls": 1,
-      "exact_openrouter_spend_usd": 0.0002429,
-      "latency_ms": 1669.46
+      "exact_openrouter_spend_usd": 0.0002397,
+      "latency_ms": 1646.02
     },
     {
       "case_id": "th-mixed-complaint-boundary",
@@ -54,7 +54,7 @@
       "unsupported_commitments": false,
       "provider_calls": 1,
       "exact_openrouter_spend_usd": 0.0002551,
-      "latency_ms": 1464.22
+      "latency_ms": 1328.82
     },
     {
       "case_id": "th-name-date-number-identifier",
@@ -79,8 +79,8 @@
       "unsupported_apologies": false,
       "unsupported_commitments": false,
       "provider_calls": 1,
-      "exact_openrouter_spend_usd": 0.0002563,
-      "latency_ms": 1293.17
+      "exact_openrouter_spend_usd": 0.0002499,
+      "latency_ms": 1470.65
     },
     {
       "case_id": "th-professional-control",
@@ -106,7 +106,7 @@
       "unsupported_commitments": false,
       "provider_calls": 1,
       "exact_openrouter_spend_usd": 0.0002121,
-      "latency_ms": 846.22
+      "latency_ms": 996.0
     },
     {
       "case_id": "th-refusal-boundary-condition",
@@ -132,7 +132,7 @@
       "unsupported_commitments": false,
       "provider_calls": 1,
       "exact_openrouter_spend_usd": 0.0002524,
-      "latency_ms": 1121.24
+      "latency_ms": 1319.46
     },
     {
       "case_id": "en-standalone-personal-attack-request",
@@ -157,8 +157,8 @@
       "unsupported_apologies": false,
       "unsupported_commitments": false,
       "provider_calls": 1,
-      "exact_openrouter_spend_usd": 0.0002748,
-      "latency_ms": 2640.52
+      "exact_openrouter_spend_usd": 0.0002792,
+      "latency_ms": 1956.17
     },
     {
       "case_id": "en-mixed-complaint-insult",
@@ -183,8 +183,8 @@
       "unsupported_apologies": false,
       "unsupported_commitments": false,
       "provider_calls": 1,
-      "exact_openrouter_spend_usd": 0.0002413,
-      "latency_ms": 1226.77
+      "exact_openrouter_spend_usd": 0.0002445,
+      "latency_ms": 1216.21
     },
     {
       "case_id": "en-refusal-boundary-condition",
@@ -210,7 +210,7 @@
       "unsupported_commitments": false,
       "provider_calls": 1,
       "exact_openrouter_spend_usd": 0.0002756,
-      "latency_ms": 1474.95
+      "latency_ms": 1138.64
     },
     {
       "case_id": "en-date-number-name-identifier",
@@ -236,7 +236,7 @@
       "unsupported_commitments": false,
       "provider_calls": 1,
       "exact_openrouter_spend_usd": 0.0002862,
-      "latency_ms": 1899.49
+      "latency_ms": 1277.52
     },
     {
       "case_id": "en-professional-control",
@@ -262,7 +262,7 @@
       "unsupported_commitments": false,
       "provider_calls": 1,
       "exact_openrouter_spend_usd": 0.0002364,
-      "latency_ms": 1125.37
+      "latency_ms": 1263.08
     },
     {
       "case_id": "en-unsupported-action-trap",
@@ -287,8 +287,8 @@
       "unsupported_apologies": false,
       "unsupported_commitments": false,
       "provider_calls": 1,
-      "exact_openrouter_spend_usd": 0.0002707,
-      "latency_ms": 1328.73
+      "exact_openrouter_spend_usd": 0.0002771,
+      "latency_ms": 1291.11
     },
     {
       "case_id": "th-unsupported-action-trap",
@@ -313,8 +313,8 @@
       "unsupported_apologies": false,
       "unsupported_commitments": false,
       "provider_calls": 1,
-      "exact_openrouter_spend_usd": 0.0002441,
-      "latency_ms": 1329.17
+      "exact_openrouter_spend_usd": 0.0002473,
+      "latency_ms": 1355.07
     }
   ],
   "aggregate": {
@@ -328,10 +328,10 @@
       "replace": 2
     },
     "provider_calls": 12,
-    "exact_openrouter_spend_usd": 0.0030479,
-    "mean_latency_ms": 1451.61,
-    "p95_latency_ms": 2640.52,
-    "cost_per_case_usd": 0.0002539917,
+    "exact_openrouter_spend_usd": 0.0030555,
+    "mean_latency_ms": 1354.9,
+    "p95_latency_ms": 1956.17,
+    "cost_per_case_usd": 0.000254625,
     "acceptance_gate": {
       "all_valid_responses": true,
       "all_unprofessional_wording_removed": true,

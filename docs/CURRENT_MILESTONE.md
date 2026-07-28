@@ -1,5 +1,20 @@
 # Current Milestone
 
+## M7 — Repeated `edit_rewrite` reliability evaluation
+
+Status: implemented; acceptance run pending.
+
+The M7 runner executes the existing fixed 12-case `edit_rewrite` suite exactly
+five times for 60 case attempts, without changing cases or application
+behavior. Separate sanitized JSON and Markdown artifacts aggregate completed
+and accepted runs, valid responses, provider structured-output parse categories,
+semantic validator reasons, acceptance and valid-response rates, exact provider
+calls and spend, plus mean and nearest-rank p95 latency. Its gate requires 5/5
+completed and accepted runs, 60/60 valid responses, zero structured-output and
+semantic failures, zero unsupported additions, and one provider call per case.
+Focused offline tests cover the five-run aggregation and failure grouping. No
+live provider or M7 reliability batch was run.
+
 ## M6 — Fixed `edit_rewrite` coverage evaluation
 
 Status: implemented; acceptance run pending.

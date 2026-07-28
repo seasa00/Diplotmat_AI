@@ -30,6 +30,9 @@ from backend.app.services.llm.openrouter import OpenRouterProvider
 ROOT = Path(__file__).parents[1]
 RESULTS_PATH = ROOT / "evaluation" / "edit-rewrite-transformation-results.json"
 REPORT_PATH = ROOT / "evaluation" / "edit-rewrite-transformation-report.md"
+RELIABILITY_RESULTS_PATH = ROOT / "evaluation" / "edit-rewrite-reliability-results.json"
+RELIABILITY_REPORT_PATH = ROOT / "evaluation" / "edit-rewrite-reliability-report.md"
+RELIABILITY_RUNS = 5
 DEFAULT_MODEL = "google/gemini-2.5-flash-lite"
 
 # Fixed source text is used only at execution time and is never persisted.
@@ -166,7 +169,7 @@ def _persist(result: dict[str, Any], recorder: RecordingClient, results_path: Pa
     report_path.write_text("# Edit Rewrite Transformation Report\n\n- Run status: %s\n- Cases attempted / unattempted / valid: %s / %s / %s\n- Operations (KEEP / DELETE / REPLACE): %s / %s / %s\n- Provider calls: %s\n- Mean / p95 latency (ms): %s / %s\n- Exact OpenRouter spend: $%.10f\n- Cost per attempted case: %s\n- Gate status: %s\n%s%s" % (result["run_status"], a["cases_attempted"], a["unattempted_cases"], a["valid_responses"], a["operation_counts"]["keep"], a["operation_counts"]["delete"], a["operation_counts"]["replace"], a["provider_calls"], a["mean_latency_ms"], a["p95_latency_ms"], a["exact_openrouter_spend_usd"], cost_per_case, a["gate_status"], error_line, recommendation), encoding="utf-8")
 
 
-async def run_suite(service: GenerationService, recorder: RecordingClient, *, results_path: Path = RESULTS_PATH, report_path: Path = REPORT_PATH, preflight: Any = None) -> dict[str, Any]:
+async def run_suite(service: GenerationService, recorder: RecordingClient, *, results_path: Path = RESULTS_PATH, report_path: Path = REPORT_PATH, preflight: Any = None, persist: bool = True) -> dict[str, Any]:
     result: dict[str, Any] = {"suite": "edit_rewrite_transformation", "generation_mode": "edit_rewrite", "model": getattr(service._provider, "selected_model", None), "run_status": "completed", "cases": [], "aggregate": {}}
     try:
         if preflight is not None:
@@ -190,7 +193,8 @@ async def run_suite(service: GenerationService, recorder: RecordingClient, *, re
                 if isinstance(provider, SanitizedPlanRecorder): provider._source = None
                 outcome.update({"provider_calls": recorder.calls - calls, "exact_openrouter_spend_usd": round(recorder.exact_cost_usd - cost, 10), "latency_ms": round((time.perf_counter() - start) * 1000, 2)})
                 result["cases"].append(outcome)
-                _persist(result, recorder, results_path, report_path)
+                if persist:
+                    _persist(result, recorder, results_path, report_path)
         if any(case["status"] != "valid_response" for case in result["cases"]):
             result["run_status"] = "partial"
     except Exception as exc:
@@ -200,7 +204,141 @@ async def run_suite(service: GenerationService, recorder: RecordingClient, *, re
         else:
             result["run_status"] = "partial"
     finally:
-        _persist(result, recorder, results_path, report_path)
+        if persist:
+            _persist(result, recorder, results_path, report_path)
+        else:
+            _aggregate(result, recorder)
+    return result
+
+
+def _run_summary(run_number: int, result: dict[str, Any]) -> dict[str, Any]:
+    cases = result["cases"]
+    return {
+        "run_number": run_number,
+        "run_status": result["run_status"],
+        "completed": len(cases) == len(CASES),
+        "accepted": result["aggregate"].get("accepted", False),
+        "cases_attempted": len(cases),
+        "valid_responses": sum(case.get("status") == "valid_response" for case in cases),
+        "provider_calls": sum(int(case.get("provider_calls", 0)) for case in cases),
+        "one_provider_call_per_case": all(
+            case.get("provider_calls") == 1 for case in cases
+        ),
+        "exact_openrouter_spend_usd": round(sum(
+            float(case.get("exact_openrouter_spend_usd", 0.0)) for case in cases
+        ), 10),
+        "latencies_ms": [
+            case["latency_ms"] for case in cases
+            if isinstance(case.get("latency_ms"), (int, float))
+        ],
+        "provider_schema_failures_by_parse_category": dict(Counter(
+            diagnostic["parse_category"]
+            for case in cases
+            for diagnostic in case.get("diagnostics", ())
+            if diagnostic.get("failure_stage") == "provider_structured_output"
+            and isinstance(diagnostic.get("parse_category"), str)
+        )),
+        "semantic_validation_rejections_by_validator_reason": dict(Counter(
+            diagnostic["validator_reason"]
+            for case in cases
+            for diagnostic in case.get("diagnostics", ())
+            if diagnostic.get("failure_stage") != "provider_structured_output"
+            and isinstance(diagnostic.get("validator_reason"), str)
+        )),
+        "unsupported_additions": sum(
+            case.get(key) is True
+            for case in cases
+            for key in (
+                "unsupported_facts", "unsupported_actions", "unsupported_apologies",
+                "unsupported_commitments",
+            )
+        ),
+    }
+
+
+def _aggregate_reliability(result: dict[str, Any]) -> None:
+    runs = result["runs"]
+    latencies = [latency for run in runs for latency in run["latencies_ms"]]
+    schema_failures: Counter[str] = Counter()
+    semantic_rejections: Counter[str] = Counter()
+    for run in runs:
+        schema_failures.update(run["provider_schema_failures_by_parse_category"])
+        semantic_rejections.update(run["semantic_validation_rejections_by_validator_reason"])
+    completed = sum(run["completed"] for run in runs)
+    accepted = sum(run["accepted"] for run in runs)
+    attempted = sum(run["cases_attempted"] for run in runs)
+    valid = sum(run["valid_responses"] for run in runs)
+    calls = sum(run["provider_calls"] for run in runs)
+    spend = round(sum(run["exact_openrouter_spend_usd"] for run in runs), 10)
+    unsupported_additions = sum(run["unsupported_additions"] for run in runs)
+    gate = {
+        "five_of_five_runs_completed": completed == RELIABILITY_RUNS,
+        "five_of_five_runs_accepted": accepted == RELIABILITY_RUNS,
+        "sixty_of_sixty_valid_responses": valid == RELIABILITY_RUNS * len(CASES),
+        "zero_structured_output_failures": not schema_failures,
+        "zero_semantic_rejections": not semantic_rejections,
+        "zero_unsupported_additions": unsupported_additions == 0,
+        "one_provider_call_per_case": (
+            calls == attempted == RELIABILITY_RUNS * len(CASES)
+            and all(run["one_provider_call_per_case"] for run in runs)
+        ),
+    }
+    result["aggregate"] = {
+        "runs_completed": completed,
+        "runs_accepted": accepted,
+        "total_cases_attempted": attempted,
+        "valid_responses": valid,
+        "provider_schema_failures_by_parse_category": dict(sorted(schema_failures.items())),
+        "semantic_validation_rejections_by_validator_reason": dict(sorted(semantic_rejections.items())),
+        "acceptance_rate": round(accepted / len(runs), 4) if runs else None,
+        "case_valid_response_rate": round(valid / attempted, 4) if attempted else None,
+        "exact_provider_calls": calls,
+        "exact_total_spend_usd": spend,
+        "mean_latency_ms": round(statistics.mean(latencies), 2) if latencies else None,
+        "p95_latency_ms": round(sorted(latencies)[min(len(latencies) - 1, math.ceil(len(latencies) * .95) - 1)], 2) if latencies else None,
+        "acceptance_gate": gate,
+        "gate_status": "passed" if all(gate.values()) else "failed",
+    }
+
+
+def _persist_reliability(result: dict[str, Any], results_path: Path, report_path: Path) -> None:
+    _aggregate_reliability(result)
+    results_path.write_text(json.dumps(result, indent=2) + "\n", encoding="utf-8")
+    aggregate = result["aggregate"]
+    report_path.write_text(
+        "# Edit Rewrite Reliability Report\n\n"
+        "- Runs completed / accepted: %(runs_completed)s / %(runs_accepted)s\n"
+        "- Cases attempted / valid: %(total_cases_attempted)s / %(valid_responses)s\n"
+        "- Acceptance rate: %(acceptance_rate)s\n"
+        "- Provider schema failures by parse category: %(provider_schema_failures_by_parse_category)s\n"
+        "- Semantic validation rejections by validator reason: %(semantic_validation_rejections_by_validator_reason)s\n"
+        "- Exact provider calls: %(exact_provider_calls)s\n"
+        "- Exact total spend: $%(exact_total_spend_usd).10f\n"
+        "- Mean / p95 latency (ms): %(mean_latency_ms)s / %(p95_latency_ms)s\n"
+        "- Gate status: %(gate_status)s\n" % aggregate,
+        encoding="utf-8",
+    )
+
+
+async def run_reliability_suite(service: GenerationService, recorder: RecordingClient, *, results_path: Path = RELIABILITY_RESULTS_PATH, report_path: Path = RELIABILITY_REPORT_PATH, preflight: Any = None) -> dict[str, Any]:
+    result: dict[str, Any] = {
+        "suite": "edit_rewrite_reliability",
+        "generation_mode": "edit_rewrite",
+        "model": getattr(service._provider, "selected_model", None),
+        "runs": [],
+        "aggregate": {},
+    }
+    try:
+        if preflight is not None:
+            await preflight()
+        for run_number in range(1, RELIABILITY_RUNS + 1):
+            run_result = await run_suite(service, recorder, persist=False)
+            result["runs"].append(_run_summary(run_number, run_result))
+            _persist_reliability(result, results_path, report_path)
+    except Exception as exc:
+        result["preflight_error"] = _sanitized_error(exc)
+    finally:
+        _persist_reliability(result, results_path, report_path)
     return result
 
 

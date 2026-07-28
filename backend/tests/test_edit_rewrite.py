@@ -728,3 +728,67 @@ def test_transformation_runner_provider_only_failures_are_not_quality_evaluated(
     assert result["aggregate"]["gate_status"] == "not_evaluated"
     assert result["aggregate"]["acceptance_gate"] == {}
     assert all(case["failure_category"] == "provider_error" for case in result["cases"])
+
+
+def test_reliability_runner_aggregates_five_offline_fixed_suite_runs(tmp_path, monkeypatch) -> None:
+    from evaluation import edit_rewrite_transformation as runner
+
+    async def offline_run_suite(_service, _recorder, *, persist, **_kwargs):
+        assert persist is False
+        return {
+            "run_status": "completed",
+            "cases": [
+                {
+                    "case_id": case["id"], "status": "valid_response",
+                    "provider_calls": 1, "exact_openrouter_spend_usd": 0.001,
+                    "latency_ms": 10, "unsupported_facts": False,
+                    "unsupported_actions": False, "unsupported_apologies": False,
+                    "unsupported_commitments": False,
+                }
+                for case in runner.CASES
+            ],
+            "aggregate": {"accepted": True},
+        }
+
+    monkeypatch.setattr(runner, "run_suite", offline_run_suite)
+    result = asyncio.run(runner.run_reliability_suite(
+        SimpleNamespace(_provider=SimpleNamespace(selected_model="test")),
+        SimpleNamespace(), results_path=tmp_path / "reliability.json",
+        report_path=tmp_path / "reliability.md",
+    ))
+
+    aggregate = result["aggregate"]
+    assert aggregate["runs_completed"] == aggregate["runs_accepted"] == 5
+    assert aggregate["total_cases_attempted"] == aggregate["valid_responses"] == 60
+    assert aggregate["exact_provider_calls"] == 60
+    assert aggregate["exact_total_spend_usd"] == 0.06
+    assert aggregate["acceptance_rate"] == 1.0
+    assert aggregate["acceptance_gate"]["one_provider_call_per_case"] is True
+    assert aggregate["gate_status"] == "passed"
+    assert json.loads((tmp_path / "reliability.json").read_text()) == result
+
+
+def test_reliability_aggregate_groups_schema_and_semantic_rejections() -> None:
+    from evaluation import edit_rewrite_transformation as runner
+
+    result = {"runs": [{
+        "completed": True, "accepted": False, "cases_attempted": 12,
+        "valid_responses": 10, "provider_calls": 12,
+        "one_provider_call_per_case": True,
+        "exact_openrouter_spend_usd": 0.0, "latencies_ms": [1, 2],
+        "provider_schema_failures_by_parse_category": {"truncated_json": 1},
+        "semantic_validation_rejections_by_validator_reason": {
+            "edit_unsupported_recipient_action": 1,
+        },
+        "unsupported_additions": 1,
+    }]}
+
+    runner._aggregate_reliability(result)
+
+    aggregate = result["aggregate"]
+    assert aggregate["provider_schema_failures_by_parse_category"] == {"truncated_json": 1}
+    assert aggregate["semantic_validation_rejections_by_validator_reason"] == {
+        "edit_unsupported_recipient_action": 1,
+    }
+    assert aggregate["acceptance_gate"]["zero_structured_output_failures"] is False
+    assert aggregate["acceptance_gate"]["zero_semantic_rejections"] is False

@@ -140,17 +140,26 @@ class OpenRouterProvider(LLMProvider):
             content: Any = None
             try:
                 data = response.json()
+                if isinstance(data, dict) and "error" in data:
+                    raise ValueError("OpenRouter response contained an error payload.")
                 content = data["choices"][0]["message"]["content"]
                 if not isinstance(content, str):
                     raise ValueError("OpenRouter response content is not text.")
+                if not content.strip():
+                    raise ValueError("OpenRouter response content is empty.")
                 normalized = self._normalize_json_content(content)
                 return response_model.model_validate_json(normalized)
             except (KeyError, IndexError, TypeError, ValueError, ValidationError) as exc:
                 if attempt == retry_limit:
-                    raise InvalidModelResponseError(
+                    error = InvalidModelResponseError(
                         self._invalid_response_reason(exc),
                         validation_details=self.sanitize_validation_details(exc),
-                    ) from None
+                    )
+                    # This deliberately excludes content, prompts, and credentials.
+                    error.sanitized_diagnostics = self._structured_output_diagnostics(
+                        exc, content, response.status_code
+                    )
+                    raise error from None
                 request_messages = [
                     *messages,
                     {"role": "assistant", "content": content if isinstance(content, str) else ""},
@@ -169,6 +178,50 @@ class OpenRouterProvider(LLMProvider):
                 return "malformed_json"
             return "schema_validation_failed"
         return "schema_validation_failed"
+
+    @staticmethod
+    def _structured_output_diagnostics(
+        exc: Exception, content: Any, http_status: int | None
+    ) -> dict[str, object]:
+        """Return bounded metadata for a rejected structured response only."""
+        errors = exc.errors() if isinstance(exc, ValidationError) else ()
+        error_types = [str(error.get("type", "validation_error")) for error in errors]
+        if isinstance(exc, ValidationError) and "json_invalid" in error_types:
+            stripped = content.strip() if isinstance(content, str) else ""
+            parse_category = (
+                "truncated_json" if stripped.startswith(("{", "[")) else "non_json_text"
+            )
+        elif isinstance(exc, ValidationError) and "enum" in error_types:
+            parse_category = "wrong_enum"
+        elif isinstance(exc, ValidationError) and "missing" in error_types:
+            parse_category = "missing_fields"
+        elif isinstance(exc, KeyError):
+            parse_category = "response_content_missing"
+        elif isinstance(exc, IndexError):
+            parse_category = "response_choices_missing"
+        elif isinstance(exc, TypeError):
+            parse_category = "response_content_non_text"
+        elif isinstance(exc, ValueError):
+            message = str(exc)
+            if "error payload" in message:
+                parse_category = "provider_error_payload"
+            elif "empty" in message:
+                parse_category = "empty_content"
+            elif "not text" in message:
+                parse_category = "response_content_non_text"
+            else:
+                parse_category = "response_payload_invalid"
+        else:
+            parse_category = "schema_validation_failed"
+        return {
+            "failure_stage": "provider_structured_output",
+            "parse_category": parse_category,
+            "http_status": http_status,
+            "response_content_type": type(content).__name__ if content is not None else None,
+            "response_length": min(len(content), 10_000) if isinstance(content, str) else None,
+            "pydantic_error_type": error_types[0] if error_types else None,
+            "pydantic_error_count": len(error_types),
+        }
 
     @staticmethod
     def _normalize_json_content(content: str) -> str:
