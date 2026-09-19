@@ -1,5 +1,5 @@
 export const channels = ["email", "chat"] as const;
-export const tones = ["diplomatic", "professional", "firm", "final_warning"] as const;
+export const tones = ["soft", "balanced", "firm"] as const;
 export const recipients = ["client", "manager", "coworker", "employee", "instructor", "vendor", "other"] as const;
 export const languages = ["th", "en"] as const;
 export const scenarios = ["general", "unclear_requirements", "decline_extra_work", "late_payment", "deadline_conflict", "repeated_revisions", "complaint_response", "escalation"] as const;
@@ -39,7 +39,21 @@ export type GenerateResponse = {
   };
 };
 
-type ErrorBody = { detail?: { message?: string } | string };
+function publicErrorMessage(status: number): string {
+  if (status === 429) return "The message service is temporarily rate limited. Please try again.";
+  if (status === 422) return "Check the message details and try again.";
+  return "We couldn’t generate your draft. Please try again.";
+}
+
+export class GenerateApiError extends Error {
+  constructor(message: string, readonly field?: "must_include") {
+    super(message);
+  }
+}
+
+type ErrorPayload = {
+  detail?: { code?: string; missing_items?: unknown };
+};
 
 export async function generateMessage(input: GenerateRequest, signal?: AbortSignal): Promise<GenerateResponse> {
   const response = await fetch("/api/generate", {
@@ -50,11 +64,19 @@ export async function generateMessage(input: GenerateRequest, signal?: AbortSign
   });
 
   if (!response.ok) {
-    let body: ErrorBody | undefined;
-    try { body = (await response.json()) as ErrorBody; } catch { /* non-JSON upstream error */ }
-    const detail = body?.detail;
-    const message = typeof detail === "string" ? detail : detail?.message;
-    throw new Error(message ?? "We couldn’t generate your draft. Please try again.");
+    const payload = await response.json().catch(() => null) as ErrorPayload | null;
+    if (
+      response.status === 422
+      && payload?.detail?.code === "MUST_INCLUDE_NOT_IN_RAW_RESPONSE"
+      && Array.isArray(payload.detail.missing_items)
+      && payload.detail.missing_items.every((item) => typeof item === "string")
+    ) {
+      throw new GenerateApiError(
+        `These required points must appear in what you want to say: ${payload.detail.missing_items.join(", ")}.`,
+        "must_include",
+      );
+    }
+    throw new GenerateApiError(publicErrorMessage(response.status));
   }
 
   return (await response.json()) as GenerateResponse;

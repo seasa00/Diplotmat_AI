@@ -9,7 +9,7 @@ export const generateSchema = z.object({
   must_not_say: z.string().max(5000, "Forbidden statements are too long."),
   channel: z.enum(channels),
   tone: z.enum(tones),
-  goal: z.string().trim().min(1, "Describe what you want the message to achieve.").max(500, "Goal must be 500 characters or fewer."),
+  goal: z.string().trim().max(500, "Goal must be 500 characters or fewer."),
   recipient: z.enum(recipients),
   language: z.enum(languages),
 });

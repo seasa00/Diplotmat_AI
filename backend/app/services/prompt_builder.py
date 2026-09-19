@@ -10,6 +10,7 @@ from backend.app.models.internal import (
 )
 from backend.app.models.examples import RetrievedExample
 from backend.app.prompts.diplomat_prompt import SYSTEM_PROMPT
+from backend.app.services.edit_rewrite import EditPlanValidator
 
 
 class PromptBuilder:
@@ -166,15 +167,30 @@ class PromptBuilder:
             "edit_plan_spans_authoritative": [
                 span.model_dump() for span in plan.spans
             ],
+            "server_authoritative_rewrite_requirements": [
+                {"span_id": span.id, "rewrite_requirement": EditPlanValidator.rewrite_requirement(span.text, request)}
+                for span in plan.spans
+            ],
             "received_message_context_only": request.received_message,
             "tone": request.tone.value,
+            "delivery_style": request.edit_rewrite_delivery_style.value,
             "language": request.language.value,
+            "channel": request.channel.value,
             "scenario": request.scenario.value,
         }
         return (
-            "Return one EditPlan only. Copy every supplied span unchanged and return "
+            "Return one EditPlan only. Channel is metadata for the deterministic final "
+            "assembly: email receives a separate subject and chat receives no subject. "
+            "Do not add a subject, a Subject: prefix, an email greeting, or an email "
+            "sign-off to any span solely because of the channel. Copy every supplied "
+            "span unchanged and return "
             "exactly one ordered operation for each span. Use keep, delete, or replace; "
-            "replace requires only that span's non-empty replacement_text. Use delete "
+            "replace requires only that span's non-empty replacement_text. For every span marked "
+            "rewrite_required, keep is not a successful style operation: return a meaning-preserving "
+            "replace with replacement_text and conservative_replacement_text. Both candidates must "
+            "preserve exactly the same protected meaning; the conservative candidate is used only if "
+            "the primary fails validation. For rewrite_preferred, replace is preferred but keep remains "
+            "valid. For rewrite_not_needed, keep is preferred. Use delete "
             "only when a span is standalone profanity, an insult, or a personal attack "
             "with no substantive content. Use replace when a span mixes substantive "
             "content with profanity, an insult, or a personal attack. For a mixed-span "
@@ -183,9 +199,40 @@ class PromptBuilder:
             "recipient action, or add a fact, cause, apology, commitment, or explanation. "
             "Preserve the exact intent and modality of every request; for example, a "
             "request to confirm payment status must not become a request to make or send "
-            "payment. Never introduce an imperative or recipient-directed action unless "
-            "it already exists in that source span. Keep professional spans unchanged "
-            "unless rewriting is necessary. Never return "
+            "payment. Apply delivery_style as follows: soft reduces confrontation and "
+            "direct blame using neutral observations or collaborative wording, while "
+            "preserving every fact, request, refusal, boundary, condition, deadline, "
+            "and modality; balanced is professional, clear, neutral, and concise, and "
+            "keeps substantively necessary criticism; firm is concise and explicit, "
+            "preserves strong boundaries and refusals, and does not soften will not, "
+            "cannot, must, until, or deadlines. All styles must remain professional "
+            "and non-threatening. Do not add apologies, commitments, admissions of "
+            "fault, facts, or recipient actions. Never introduce an imperative or recipient-directed action unless "
+            "it already exists in that source span. For Thai soft and balanced output, "
+            "select replace, rather than defaulting to keep, for a clean substantive span "
+            "when its wording is rigid, blunt, confrontational, overly direct, or unnatural "
+            "for workplace Thai. Do not replace every clean span: keep wording that is "
+            "already natural for the selected style. Write any replacement yourself and "
+            "retain every criticism, request, refusal, boundary, condition, date, number, "
+            "name, and identifier. Soft Thai uses neutral cooperative wording and reduces "
+            "direct blame without weakening a refusal, condition, deadline, or boundary. "
+            "Balanced Thai is concise, natural workplace wording and keeps substantively "
+            "necessary criticism clear. Firm Thai is concise and explicit; prefer keep when "
+            "the source is already clear and professional, using replace only to remove "
+            "hostility or correct clearly unnatural wording, and never weaken direct modality "
+            "or boundaries. Preserve the same Thai actors: ฉัน, ผม, ดิฉัน, เรา, คุณ, ทีม, "
+            "and ผู้รับ. For every Thai replace, preserve each explicit actor marker "
+            "(ฉัน, ผม, ดิฉัน, เรา, คุณ, ทีม, ผู้รับ) exactly. Preserve implicit Thai subjects "
+            "and preserve the absence "
+            "of an actor when the source actor is implicit. Preserve explicit Thai "
+            "negation (ไม่, ยังไม่, ไม่สามารถ, จะไม่), conditions (หาก, ถ้า, จนกว่า, เมื่อ), "
+            "and every deadline, date, number, name, identifier, original request, "
+            "refusal, complaint, action, and boundary. If a safe natural Thai rewrite "
+            "cannot preserve every protected element, return keep instead of replace. "
+            "Do not require literal copying of ordinary Thai wording, but never weaken "
+            "criticism, refusal, or boundary strength. Preserve sentence and "
+            "paragraph breaks and use natural Thai spacing and punctuation. For other "
+            "clean professional spans, keep unless rewriting is necessary. Never return "
             "a complete draft body, subject, inserted text, analysis, or any other field. "
             "raw_response is authoritative. received_message is context only.\n"
             + json.dumps(payload, ensure_ascii=False, separators=(",", ":"))

@@ -1,10 +1,12 @@
 from typing import Annotated
 from dataclasses import replace
+import unicodedata
 
 from fastapi import APIRouter, Depends
 
 from backend.app.models.requests import GenerateRequest
 from backend.app.models.responses import GenerateResponse
+from backend.app.core.exceptions import MustIncludeProvenanceError
 from backend.app.services.generation_service import GenerationService
 from backend.app.services.llm.factory import create_llm_provider
 from backend.app.core.config import Settings
@@ -50,9 +52,26 @@ def get_generation_service() -> GenerationService:
     return _generation_service
 
 
+def _normalized_for_provenance(value: str) -> str:
+    """Normalize Unicode and whitespace for literal user-source matching."""
+    return " ".join(unicodedata.normalize("NFC", value).casefold().split())
+
+
+def _missing_must_include_items(request: GenerateRequest) -> list[str]:
+    raw_response = _normalized_for_provenance(request.raw_response)
+    return [
+        item
+        for item in request.must_include
+        if (normalized_item := _normalized_for_provenance(item)) and normalized_item not in raw_response
+    ]
+
+
 @router.post("/generate", response_model=GenerateResponse)
 async def generate_message(
     request: GenerateRequest,
     service: Annotated[GenerationService, Depends(get_generation_service)],
 ) -> GenerateResponse:
+    missing_items = _missing_must_include_items(request)
+    if missing_items:
+        raise MustIncludeProvenanceError(missing_items)
     return await service.generate(request)

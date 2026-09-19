@@ -1,13 +1,13 @@
 import type { ComponentProps, ReactNode } from "react";
 
-type FieldProps = { id: string; label: string; error?: string; hint?: ReactNode; children: ReactNode };
+type FieldProps = { id: string; label: string; error?: string; hint?: ReactNode; required?: boolean; children: ReactNode };
 
-export function Field({ id, label, error, hint, children }: FieldProps) {
+export function Field({ id, label, error, hint, required = false, children }: FieldProps) {
   return (
     <div className="field">
-      <label className="field-label" htmlFor={id}>{label}</label>
+      <div className="field-label-row"><label className="field-label" htmlFor={id} data-required={required || undefined}>{label}</label></div>
       {children}
-      <span className={error ? "field-error" : "field-hint"}>{error ?? hint}</span>
+      <span className={error ? "field-error" : "field-hint"} id={`${id}-hint`} aria-live={error ? "assertive" : undefined}>{error ?? hint}</span>
     </div>
   );
 }

@@ -17,6 +17,14 @@ class Tone(str, Enum):
     PROFESSIONAL = "professional"
     FIRM = "firm"
     FINAL_WARNING = "final_warning"
+    SOFT = "soft"
+    BALANCED = "balanced"
+
+
+class DeliveryStyle(str, Enum):
+    SOFT = "soft"
+    BALANCED = "balanced"
+    FIRM = "firm"
 
 
 class Recipient(str, Enum):
@@ -58,8 +66,8 @@ class GenerateRequest(BaseModel):
     must_include: list[ControlledPoint] = Field(default_factory=list, max_length=20)
     must_not_say: list[ControlledPoint] = Field(default_factory=list, max_length=20)
     channel: Channel
-    tone: Tone
-    goal: str = Field(min_length=1, max_length=500)
+    tone: Tone = Tone.BALANCED
+    goal: str = Field(default="", max_length=500)
     recipient: Recipient
     language: Language
 
@@ -67,3 +75,12 @@ class GenerateRequest(BaseModel):
     def message(self) -> str:
         """Compatibility accessor for existing internal safeguards."""
         return self.raw_response
+
+    @property
+    def edit_rewrite_delivery_style(self) -> DeliveryStyle:
+        """Map legacy tones to the balanced edit-rewrite delivery style."""
+        if self.tone is Tone.SOFT:
+            return DeliveryStyle.SOFT
+        if self.tone is Tone.FIRM:
+            return DeliveryStyle.FIRM
+        return DeliveryStyle.BALANCED

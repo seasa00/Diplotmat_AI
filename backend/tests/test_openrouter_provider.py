@@ -319,6 +319,60 @@ def test_rejects_malformed_response_after_retry() -> None:
     assert post.await_count == 2
 
 
+def test_finish_reason_error_is_provider_error_without_structured_parsing() -> None:
+    raw_provider_content = "upstream failure body must never be diagnosed"
+    post = AsyncMock(return_value=StubResponse(200, {
+        "choices": [{
+            "finish_reason": "error",
+            "native_finish_reason": "provider_error",
+            "error": {"code": "upstream_failed", "message": raw_provider_content},
+            "message": {"content": raw_provider_content},
+        }],
+        "usage": {"prompt_tokens": 0, "completion_tokens": 0},
+    }))
+    provider = provider_with(post, max_retries=1)
+
+    with pytest.raises(LLMProviderError) as captured:
+        generate(provider)
+
+    diagnostics = captured.value.sanitized_diagnostics
+    assert diagnostics["parse_category"] == "provider_error"
+    assert diagnostics["finish_reason"] == "error"
+    assert diagnostics["provider_error_code"] == "upstream_failed"
+    assert diagnostics["response_content_type"] == "str"
+    assert diagnostics["response_length"] == len(raw_provider_content)
+    assert post.await_count == 1
+    assert raw_provider_content not in str(diagnostics)
+
+
+def test_valid_structured_response_records_bounded_metadata() -> None:
+    provider = provider_with(AsyncMock(return_value=StubResponse(200, {
+        "choices": [{"finish_reason": "stop", "message": {"content": json.dumps(VALID_RESPONSE)}}],
+        "usage": {"prompt_tokens": 9, "completion_tokens": 12},
+    })), max_retries=0)
+
+    assert isinstance(generate(provider), GenerateResponse)
+    assert provider.last_response_diagnostics == {
+        "failure_stage": "provider_structured_output",
+        "parse_category": "valid_structured_output",
+        "http_status": 200,
+        "response_content_type": "str",
+        "response_length": len(json.dumps(VALID_RESPONSE)),
+        "pydantic_error_type": None,
+        "pydantic_error_count": 0,
+        "finish_reason": "stop",
+        "native_finish_reason": None,
+        "provider_error_code": None,
+        "provider_error_category": None,
+        "requested_max_tokens": None,
+        "prompt_token_count": 9,
+        "completion_token_count": 12,
+        "response_format_type": None,
+        "provider": "openrouter",
+        "model": "nvidia/nemotron-3-ultra-550b-a55b:free",
+    }
+
+
 def test_logs_metadata_without_secrets_or_prompts(
     caplog: pytest.LogCaptureFixture,
 ) -> None:

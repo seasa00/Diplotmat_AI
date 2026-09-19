@@ -15,7 +15,13 @@ async def handle_application_error(
     del request
     return JSONResponse(
         status_code=exc.status_code,
-        content={"detail": {"code": exc.code, "message": exc.public_message}},
+        content={
+            "detail": {
+                "code": exc.code,
+                "message": exc.public_message,
+                **exc.public_details,
+            }
+        },
         headers=exc.response_headers,
     )
 

@@ -20,25 +20,81 @@ _IDENTIFIER = re.compile(
     r"\b(?:ID|PO)[-#: ]+[A-Z0-9][A-Z0-9._/-]*\b", re.I,
 )
 _QUOTED = re.compile(r'"[^"\n]+"|“[^”\n]+”|\'[^\'\n]+\'')
-_REFUSAL = re.compile(r"\b(?:I|we)\s+(?:will not|won't|refuse to|cannot|can't)\b|จะไม่|ไม่รับ|ไม่ดำเนินการต่อ", re.I)
-_REQUEST = re.compile(r"\b(?:please|could you|can you|provide|confirm|send|clarify|review|pay)\b|กรุณา|โปรด|ขอให้|ยืนยัน|ส่ง|ชี้แจง|ตรวจสอบ|ชำระ", re.I)
-_ACTION = re.compile(r"\b(?:provide|confirm|send|clarify|review|approve|pay|revise|submit)\b|ยืนยัน|ส่ง|ชี้แจง|ตรวจสอบ|อนุมัติ|ชำระ|แก้ไข", re.I)
+_REFUSAL = re.compile(
+    r"\b(?:I|we)\s+(?:will not|won't|refuse to|cannot|can't)\b|"
+    r"จะไม่|ไม่รับ|ไม่ขอรับ|ไม่ทำต่อ|ไม่แก้(?:ไข)?ต่อ|ไม่ดำเนินการต่อ|ปฏิเสธ",
+    re.I,
+)
+_REQUEST = re.compile(
+    r"\b(?:please|could you|can you|provide|confirm|send|clarify|review|pay)\b|"
+    r"กรุณา|โปรด|รบกวน|ขอให้|ช่วย(?:ยืนยัน|ส่ง|ชี้แจง|ตรวจสอบ|ทบทวน|พิจารณา)|"
+    r"ยืนยัน|ส่ง|ชี้แจง|ตรวจสอบ|ทบทวน|พิจารณา|อนุมัติ|ชำระ",
+    re.I,
+)
+_ACTION = re.compile(r"\b(?:provide|confirm|send|clarify|review|approve|pay|revise|submit)\b", re.I)
 _THAI_PAYMENT_STATUS_CONFIRMATION = re.compile(
     r"(?:กรุณา|โปรด|ขอให้)?\s*ยืนยันสถานะการชำระเงิน", re.I
 )
-_CONDITION = re.compile(r"\b(?:until|before|unless|if)\b|จนกว่า|ก่อน|เว้นแต่|หาก", re.I)
+_CONDITION = re.compile(r"\b(?:until|before|unless|if)\b|จนกว่า|ก่อน(?:ที่)?|เว้นแต่|หาก|ถ้า|เมื่อ|ในกรณีที่", re.I)
+_MODALITY = re.compile(r"\bwill not\b|\bcannot\b|\bmust\b|\buntil\b|จะไม่|ไม่สามารถ|ต้อง|จนกว่า", re.I)
 _TIMING = re.compile(r"\b(?:by|before|after|until|today|tomorrow|yesterday)\b|ภายใน|ก่อน|หลัง|จนกว่า", re.I)
-_COMPLAINT = re.compile(r"\b(?:missing|late|ignored|unclear|wrong|failed|delay|outstanding|overdue)\b|หาย|ล่าช้า|ไม่ชัดเจน|ผิด|เพิกเฉย|ค้าง", re.I)
+_COMPLAINT = re.compile(
+    r"\b(?:missing|late|ignored|unclear|wrong|failed|delay|outstanding|overdue)\b|"
+    r"หาย|ล่าช้า|ไม่ชัดเจน|คลุมเครือ|ผิด(?:พลาด)?|เพิกเฉย|ค้าง(?:ชำระ)?|"
+    r"ไม่ครบ(?:ถ้วน)?|ขาด(?:หาย)?|เป็นไปไม่ได้",
+    re.I,
+)
 _ATTACK = re.compile(r"\b(?:idiot|stupid|incompetent|useless)\b|โง่|ไร้ความสามารถ", re.I)
 _EMOTION = re.compile(r"\b(?:damn|fuck|shit|hell)\b|เว้ย|โว้ย|เหี้ย", re.I)
 _NEGATION = re.compile(r"\b(?:not|never|no|won't|cannot|can't|refuse)\b|ไม่|ห้าม", re.I)
 _FUTURE = re.compile(r"\b(?:I|we)\s+(?:will|shall)\s+(?!not\b)|\b(?:I'll|we'll)\b|(?:ฉัน|เรา)\s*จะ(?!ไม่)", re.I)
 _APOLOGY = re.compile(r"\b(?:sorry|apolog(?:y|ize|ise))\b|ขอโทษ|ขออภัย", re.I)
-_AGREEMENT = re.compile(r"\b(?:as agreed|we agree|I agree)\b|ตามที่ตกลง|เราเห็นด้วย", re.I)
+_AGREEMENT = re.compile(r"\b(?:as agreed|we agree|I agree)\b|ตามที่ตกลง|(?:ฉัน|เรา)เห็นด้วย", re.I)
+_ADMISSION = re.compile(
+    r"\b(?:my fault|our fault|I was wrong|we were wrong)\b|"
+    r"(?:เป็น)?ความผิดของ(?:ฉัน|เรา)|(?:ฉัน|เรา)ผิด",
+    re.I,
+)
 _CAUSE = re.compile(r"\b(?:because|caused?|due to|therefore)\b|เพราะ|เนื่องจาก", re.I)
-_FIRST_PERSON = re.compile(r"\b(?:I|we)\b|(?:ฉัน|เรา)", re.I)
-_SECOND_PERSON = re.compile(r"\b(?:you|your)\b|คุณ", re.I)
+_THREAT = re.compile(r"\b(?:or else|you(?:'ll| will) regret|watch (?:out|your back))\b|ไม่งั้น|จะเจอดี", re.I)
+_SARCASM = re.compile(r"\b(?:yeah,? right|what a joke|nice job)\b|เก่งมากเลย", re.I)
+_FIRST_PERSON = re.compile(r"\b(?:I|we)\b|(?:ดิฉัน|ฉัน|ผม|เรา)", re.I)
+_SECOND_PERSON = re.compile(r"\b(?:you|your)\b|(?:คุณ|ผู้รับ|ทีม)", re.I)
 _WORD = re.compile(r"[A-Za-zก-๙]{3,}")
+_LATIN_WORD = re.compile(r"[A-Za-z]{3,}")
+_THAI_TEXT = re.compile(r"[ก-๙]")
+_THAI_PROTECTED_NAME = re.compile(
+    r"(?:คุณ|นาย|นางสาว|นาง|ดร\.)\s*"
+    r"(?!ส่ง|แจ้ง|บอก|ระบุ|ตอบ|ขอ|กรุณา|โปรด|รบกวน)"
+    r"(?P<name>[ก-๙]{2,30}?)(?=แจ้ง|บอก|ระบุ|ตอบ|ว่า|[ \t,.!?]|$)"
+)
+_TRAILING_WHITESPACE = re.compile(r"[ \t\r\n]+$")
+_THAI_SOFT_REQUIRED = re.compile(
+    r"เดดไลน์นี้ทำไม่ได้|ก็ยังไม่ชัด|จะไม่ทำงานต่อ|ทำงานกันยังไง|ส่งมาไม่ครบอีกแล้ว|คุณทำผิด|ไม่รับงานนี้"
+)
+_THAI_BALANCED_REQUIRED = re.compile(
+    r"เดดไลน์นี้ทำไม่ได้|ก็ยังไม่ชัด|จะไม่ทำงานต่อ|ทำงานกันยังไง|ส่งมาไม่ครบอีกแล้ว|คุณทำผิด|ไม่รับงานนี้"
+)
+
+# Canonical Thai meanings let natural synonyms pass while keeping the validator
+# strict about protected criticism, refusals, conditions, and recipient actions.
+_THAI_MEANINGS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("unclear", re.compile(r"ไม่ชัดเจน|คลุมเครือ|ขาดความชัดเจน")),
+    ("incomplete", re.compile(r"ไม่ครบ(?:ถ้วน)?|ขาด(?:หาย)?")),
+    ("mistake", re.compile(r"ผิด(?:พลาด)?|ข้อผิดพลาด")),
+    ("late", re.compile(r"ล่าช้า|ช้าเกิน")),
+    ("unpaid", re.compile(r"ค้าง(?:ชำระ)?|ยังไม่ได้(?:รับ)?ชำระ|ยังไม่ชำระ")),
+    ("impossible_deadline", re.compile(r"เป็นไปไม่ได้|ไม่สามารถ[^.!?\n]{0,80}(?:ทัน|ตามกำหนด)")),
+)
+_THAI_ACTIONS: tuple[tuple[str, re.Pattern[str]], ...] = (
+    ("confirm", re.compile(r"ยืนยัน")),
+    ("send", re.compile(r"จัดส่ง|ส่ง")),
+    ("clarify", re.compile(r"ชี้แจง|ให้ความชัดเจน")),
+    ("review", re.compile(r"ตรวจสอบ|ทบทวน|พิจารณา")),
+    ("approve", re.compile(r"อนุมัติ")),
+    ("pay", re.compile(r"ชำระ")),
+    ("revise", re.compile(r"แก้ไข|ปรับแก้")),
+)
 _SAFE_DELIVERY_WORDS = {
     "please", "kindly", "request", "requested", "regarding", "about", "the",
     "and", "or", "to", "of", "for", "with", "that", "this", "your", "our",
@@ -58,7 +114,7 @@ _SUBJECTS = {
         "escalation": "Request for review",
     },
     "th": {
-        "general": "ข้อความเกี่ยวกับการทำงาน",
+        "general": "ข้อความเกี่ยวกับงาน",
         "unclear_requirements": "ขอความชัดเจนเกี่ยวกับรายละเอียดงาน",
         "decline_extra_work": "คำขอเกี่ยวกับภาระงาน",
         "late_payment": "ขอติดตามสถานะการชำระเงิน",
@@ -77,6 +133,7 @@ class EditPlanValidator:
         # Deliberately excludes source or generated text.
         self.last_diagnostics: tuple[dict[str, object], ...] = ()
         self._last_protected_component: str | None = None
+        self.last_style_rewrite_accounting: dict[str, object] = {}
 
     def source_plan(self, raw_response: str) -> EditPlan:
         spans = split_text_spans(raw_response)
@@ -93,6 +150,15 @@ class EditPlanValidator:
     ) -> EditPlan:
         self.last_diagnostics = ()
         self._last_protected_component = None
+        self.last_style_rewrite_accounting = {
+            "rewrite_requirement": "rewrite_not_needed",
+            "style_rewrite_requested": False,
+            "primary_candidate_valid": None,
+            "conservative_candidate_used": False,
+            "style_rewrite_activated": False,
+            "style_fallback_to_keep": False,
+            "fallback_reason": None,
+        }
         expected = split_text_spans(raw_response)
         if plan.spans != expected:
             self._record_failure(
@@ -122,7 +188,10 @@ class EditPlanValidator:
                 )
                 raise InvalidModelResponseError("edit_plan_operations_reordered")
 
-        normalized_plan = self._normalize_operations(expected, plan)
+        requirements = [self.rewrite_requirement(span.text, request) for span in expected]
+        normalized_plan = self._normalize_operations(expected, plan, request=request)
+        self.last_style_rewrite_accounting["rewrite_requirement"] = self._aggregate_requirement(requirements)
+        self.last_style_rewrite_accounting["style_rewrite_requested"] = self._has_optional_thai_style_replace(expected, normalized_plan, request)
 
         for span, operation in zip(expected, normalized_plan.operations):
             if operation.operation == EditOperationType.REPLACE:
@@ -134,7 +203,9 @@ class EditPlanValidator:
                         expected_operation_count=len(expected), observed_operation_count=len(plan.operations),
                     )
                     raise InvalidModelResponseError("edit_plan_replace_text_required")
-            elif operation.replacement_text is not None:
+                if operation.conservative_replacement_text is not None and not operation.conservative_replacement_text.strip():
+                    raise InvalidModelResponseError("edit_plan_conservative_replace_text_required")
+            elif operation.replacement_text is not None or operation.conservative_replacement_text is not None:
                 self._record_failure(
                     span_id=span.id, span_classification=self.classify_span(span.text),
                     operation_type=operation.operation.value, failure_category="keep_delete_has_replacement",
@@ -145,15 +216,28 @@ class EditPlanValidator:
 
         if request is None:
             return normalized_plan
-        for span, operation in zip(expected, normalized_plan.operations):
+        for span, operation, requirement in zip(expected, normalized_plan.operations, requirements):
             classification = self.classify_span(span.text)
+            if requirement == "rewrite_required" and operation.operation is EditOperationType.KEEP:
+                self._record_style_fallback("rewrite_required_keep_returned")
+                continue
             try:
                 if operation.operation is EditOperationType.DELETE:
                     self._validate_delete(request, span.text, classification)
                 elif operation.operation is EditOperationType.REPLACE:
                     assert operation.replacement_text is not None
-                    self._validate_replacement(request, span.text, operation.replacement_text, classification)
+                    if requirement == "rewrite_required":
+                        self._validate_required_candidates(request, span.text, operation, classification, requirement)
+                    else:
+                        self._validate_replacement(request, span.text, operation.replacement_text, classification)
             except InvalidModelResponseError as exc:
+                if self._can_fallback_style_rewrite(
+                    request, span.text, operation, classification, str(exc)
+                ):
+                    operation.operation = EditOperationType.KEEP
+                    operation.replacement_text = None
+                    self._record_style_fallback(str(exc))
+                    continue
                 self._record_failure(
                     span_id=span.id, span_classification=classification,
                     operation_type=operation.operation.value,
@@ -175,7 +259,102 @@ class EditPlanValidator:
                 expected_operation_count=len(expected), observed_operation_count=len(plan.operations),
             )
             raise
+        self.last_style_rewrite_accounting["style_rewrite_activated"] = (
+            self._has_optional_thai_style_replace(expected, normalized_plan, request)
+        )
         return normalized_plan
+
+    @staticmethod
+    def _aggregate_requirement(requirements: list[str]) -> str:
+        if "rewrite_required" in requirements:
+            return "rewrite_required"
+        if "rewrite_preferred" in requirements:
+            return "rewrite_preferred"
+        return "rewrite_not_needed"
+
+    @staticmethod
+    def _has_optional_thai_style_replace(
+        spans: list[TextSpan], plan: EditPlan, request: GenerateRequest | None,
+    ) -> bool:
+        return bool(request is not None and request.language.value == "th"
+            and request.edit_rewrite_delivery_style.value in {"soft", "balanced"}
+            and any(operation.operation is EditOperationType.REPLACE
+                and EditPlanValidator._normalization_category(span.text) == "clean_substantive"
+                for span, operation in zip(spans, plan.operations)))
+
+    @staticmethod
+    def rewrite_requirement(source: str, request: GenerateRequest | None) -> str:
+        """Bounded, source-only Thai delivery classification; never writes prose."""
+        if request is None or request.language.value != "th" or EditPlanValidator._normalization_category(source) != "clean_substantive":
+            return "rewrite_not_needed"
+        style = request.edit_rewrite_delivery_style.value
+        if style == "soft" and _THAI_SOFT_REQUIRED.search(source):
+            return "rewrite_required"
+        if style == "balanced" and _THAI_BALANCED_REQUIRED.search(source):
+            return "rewrite_required"
+        if style in {"soft", "balanced"} and re.search(r"(?:ยังไม่ชัดเจน|ไม่ครบอีกครั้ง|ไม่สามารถ)", source):
+            return "rewrite_preferred"
+        return "rewrite_not_needed"
+
+    def _validate_required_candidates(self, request: GenerateRequest, source: str, operation: object,
+                                      classification: str, requirement: str) -> None:
+        primary = getattr(operation, "replacement_text")
+        assert isinstance(primary, str)
+        try:
+            self._validate_replacement(request, source, primary, classification)
+            if requirement == "rewrite_required":
+                self.last_style_rewrite_accounting["primary_candidate_valid"] = True
+            return
+        except InvalidModelResponseError as primary_error:
+            if requirement != "rewrite_required":
+                raise
+            self.last_style_rewrite_accounting["primary_candidate_valid"] = False
+            conservative = getattr(operation, "conservative_replacement_text")
+            if conservative:
+                try:
+                    self._validate_replacement(request, source, conservative, classification)
+                    operation.replacement_text = conservative
+                    operation.conservative_replacement_text = None
+                    self.last_style_rewrite_accounting["conservative_candidate_used"] = True
+                    return
+                except InvalidModelResponseError as conservative_error:
+                    # Unsupported additions and hostile content are never eligible for KEEP fallback.
+                    if not self._can_fallback_style_rewrite(request, source, operation, classification, str(conservative_error)):
+                        raise conservative_error
+            if self._can_fallback_style_rewrite(request, source, operation, classification, str(primary_error)):
+                operation.operation = EditOperationType.KEEP
+                operation.replacement_text = None
+                operation.conservative_replacement_text = None
+                self._record_style_fallback(str(primary_error))
+                return
+            raise primary_error
+
+    def _can_fallback_style_rewrite(
+        self,
+        request: GenerateRequest,
+        source: str,
+        operation: object,
+        classification: str,
+        reason: str,
+    ) -> bool:
+        return bool(
+            request.language.value == "th"
+            and request.edit_rewrite_delivery_style.value in {"soft", "balanced"}
+            and getattr(operation, "operation", None) is EditOperationType.REPLACE
+            and self._normalization_category(source) == "clean_substantive"
+            and classification not in {"emotional_expression", "personal_attack"}
+            and reason in {
+                "edit_replace_actor_changed",
+                "edit_replace_protected_content_missing",
+                "edit_replace_negation_missing",
+                "edit_replace_condition_missing",
+            }
+        )
+
+    def _record_style_fallback(self, reason: str) -> None:
+        self.last_style_rewrite_accounting["style_fallback_to_keep"] = True
+        # The reason is a fixed validator code, never model or user text.
+        self.last_style_rewrite_accounting["fallback_reason"] = reason
 
     def _record_failure(self, **diagnostic: object) -> None:
         self.last_diagnostics = (diagnostic,)
@@ -194,7 +373,13 @@ class EditPlanValidator:
             return "unsupported_content_added"
         return "replacement_meaning_not_preserved"
 
-    def _normalize_operations(self, spans: list[TextSpan], plan: EditPlan) -> EditPlan:
+    def _normalize_operations(
+        self,
+        spans: list[TextSpan],
+        plan: EditPlan,
+        *,
+        request: GenerateRequest | None = None,
+    ) -> EditPlan:
         """Apply source-derived operation choices before replacement validation."""
         normalized_plan = plan.model_copy(deep=True)
         for span, operation in zip(spans, normalized_plan.operations):
@@ -202,7 +387,12 @@ class EditPlanValidator:
             if category == "standalone_unprofessional":
                 operation.operation = EditOperationType.DELETE
                 operation.replacement_text = None
-            elif category == "clean_substantive":
+            elif category == "clean_substantive" and not (
+                request is not None
+                and request.language.value == "th"
+                and request.edit_rewrite_delivery_style.value in {"soft", "balanced"}
+                and operation.operation is EditOperationType.REPLACE
+            ):
                 operation.operation = EditOperationType.KEEP
                 operation.replacement_text = None
             elif category == "mixed" and operation.operation is not EditOperationType.REPLACE:
@@ -224,7 +414,7 @@ class EditPlanValidator:
         substantive = any(pattern.search(text) for pattern in (
             _REFUSAL, _REQUEST, _CONDITION, _TIMING, _COMPLAINT, _NUMBER,
             _DATE_TIME, _IDENTIFIER, _QUOTED,
-        ))
+        )) or bool(_THAI_SOFT_REQUIRED.search(text) or _THAI_BALANCED_REQUIRED.search(text))
         if has_unprofessional and substantive:
             return "mixed"
         if has_unprofessional:
@@ -269,11 +459,21 @@ class EditPlanValidator:
 
     def _validate_replacement(self, request: GenerateRequest, source: str, replacement: str, classification: str) -> None:
         replacement_normalized = self._normalize(replacement)
+        if _ATTACK.search(replacement) or _EMOTION.search(replacement):
+            self._reject("edit_replace_unprofessional_wording", "unprofessional_wording")
+        if _THREAT.search(replacement) or _SARCASM.search(replacement):
+            self._reject("edit_replace_unprofessional_wording", "unprofessional_wording")
+        if _FUTURE.search(replacement) and not _FUTURE.search(source):
+            self._reject("edit_unsupported_future_commitment", "future_commitment")
+        if _AGREEMENT.search(replacement) and not _AGREEMENT.search(source):
+            self._reject("edit_unsupported_agreement", "agreement")
         if request.received_message:
             received = self._normalize(request.received_message)
             raw = self._normalize(request.raw_response)
             if received and received not in raw and received in replacement_normalized:
                 self._reject("edit_external_context_promoted", "received_message")
+        if self._actor_markers(source) != self._actor_markers(replacement):
+            self._reject("edit_replace_actor_changed", "actor")
         for kind, values in self._protected_values(request, source).items():
             for value in values:
                 if self._normalize(value) not in replacement_normalized:
@@ -290,11 +490,15 @@ class EditPlanValidator:
             self._reject("edit_replace_condition_missing", "condition")
         if classification == "timing" and not (_TIMING.search(replacement) or _DATE_TIME.search(replacement)):
             self._reject("edit_replace_timing_missing", "timing")
+        if request.edit_rewrite_delivery_style.value == "firm":
+            for modality in _MODALITY.findall(source):
+                if self._normalize(modality) not in replacement_normalized:
+                    self._reject("edit_replace_modality_weakened", "modality")
+        if request.language.value == "th":
+            self._validate_thai_meaning(source, replacement)
+        # Unsupported additions must always reject rather than becoming an optional
+        # style fallback, even if they also lose protected meaning.
         self._validate_unsupported_additions(request, replacement, source)
-        if bool(_FIRST_PERSON.search(source)) != bool(_FIRST_PERSON.search(replacement)):
-            self._reject("edit_replace_actor_changed", "actor")
-        if bool(_SECOND_PERSON.search(source)) != bool(_SECOND_PERSON.search(replacement)):
-            self._reject("edit_replace_actor_changed", "actor")
 
     def _validate_assembled_body(self, request: GenerateRequest, body: str) -> None:
         normalized = self._normalize(body)
@@ -313,7 +517,13 @@ class EditPlanValidator:
 
     def _validate_unsupported_additions(self, request: GenerateRequest, text: str, allowed_source: str) -> None:
         normalized = self._normalize(text)
-        for pattern, category in ((_APOLOGY, "unsupported_apology"), (_FUTURE, "unsupported_future_commitment"), (_AGREEMENT, "unsupported_agreement"), (_CAUSE, "unsupported_cause")):
+        for pattern, category in (
+            (_APOLOGY, "unsupported_apology"),
+            (_FUTURE, "unsupported_future_commitment"),
+            (_AGREEMENT, "unsupported_agreement"),
+            (_ADMISSION, "unsupported_fault_admission"),
+            (_CAUSE, "unsupported_cause"),
+        ):
             if pattern.search(text) and not pattern.search(allowed_source):
                 self._reject(f"edit_{category}", category)
         if _REQUEST.search(text) and not _REQUEST.search(allowed_source):
@@ -321,12 +531,25 @@ class EditPlanValidator:
         source_actions = self._recipient_actions(allowed_source)
         if _REQUEST.search(text) and self._recipient_actions(text) - source_actions:
             self._reject("edit_unsupported_recipient_action", "recipient_action")
-        source_words = {word.casefold() for word in _WORD.findall(allowed_source)}
+        word_pattern = _LATIN_WORD if _THAI_TEXT.search(allowed_source + text) else _WORD
+        source_words = {word.casefold() for word in word_pattern.findall(allowed_source)}
         unsupported = {
-            word.casefold() for word in _WORD.findall(text)
+            word.casefold() for word in word_pattern.findall(text)
             if word.casefold() not in source_words and word.casefold() not in _SAFE_DELIVERY_WORDS
         }
         if unsupported:
+            self._reject("edit_unsupported_fact", "fact")
+
+    def _validate_thai_meaning(self, source: str, replacement: str) -> None:
+        source_meanings = {
+            name for name, pattern in _THAI_MEANINGS if pattern.search(source)
+        }
+        replacement_meanings = {
+            name for name, pattern in _THAI_MEANINGS if pattern.search(replacement)
+        }
+        if source_meanings - replacement_meanings:
+            self._reject("edit_replace_protected_content_missing", "thai_meaning")
+        if replacement_meanings - source_meanings:
             self._reject("edit_unsupported_fact", "fact")
 
     def _protected_values(self, request: GenerateRequest, text: str) -> dict[str, list[str]]:
@@ -337,7 +560,12 @@ class EditPlanValidator:
             "name": [],
         }
         names = AnchorExtractor._protected_names(text)
-        values["name"] = [item.value for item in names]
+        values["name"] = [
+            item.value for item in names if not _THAI_TEXT.search(item.value)
+        ]
+        values["name"].extend(
+            match.group("name") for match in _THAI_PROTECTED_NAME.finditer(text)
+        )
         return values
 
     def _has_protected_content(self, request: GenerateRequest, text: str) -> bool:
@@ -352,7 +580,20 @@ class EditPlanValidator:
         if _THAI_PAYMENT_STATUS_CONFIRMATION.search(text):
             actions.add("thai_confirm_payment_status")
         actions.update(item.casefold() for item in _ACTION.findall(remaining))
+        for name, pattern in _THAI_ACTIONS:
+            if pattern.search(remaining):
+                actions.add(f"thai_{name}")
         return actions
+
+    @staticmethod
+    def _actor_markers(text: str) -> frozenset[str]:
+        """Keep explicit actor identities stable and protect implicit subjects from additions."""
+        markers: set[str] = set()
+        for marker in _FIRST_PERSON.findall(text):
+            markers.add(f"first:{marker.casefold()}")
+        for marker in _SECOND_PERSON.findall(text):
+            markers.add(f"second:{marker.casefold()}")
+        return frozenset(markers)
 
     @staticmethod
     def _normalize(value: str) -> str:
@@ -365,18 +606,54 @@ class EditPlanValidator:
 
     @staticmethod
     def assemble(plan: EditPlan) -> str:
-        return "".join(
-            span.text if operation.operation == EditOperationType.KEEP
-            else "" if operation.operation == EditOperationType.DELETE
-            else operation.replacement_text or ""
-            for span, operation in zip(plan.spans, plan.operations)
-        )
+        pieces: list[str] = []
+        changed = False
+        deleted_since_output = False
+        for span, operation in zip(plan.spans, plan.operations):
+            if operation.operation == EditOperationType.DELETE:
+                changed = True
+                deleted_since_output = True
+                continue
+            if operation.operation == EditOperationType.KEEP:
+                piece = span.text
+            else:
+                changed = True
+                replacement = operation.replacement_text or ""
+                trailing = _TRAILING_WHITESPACE.search(span.text)
+                piece = replacement.rstrip(" \t\r\n") + (
+                    trailing.group(0) if trailing else ""
+                )
+            if (
+                deleted_since_output and pieces and piece
+                and re.search(r"[A-Za-zก-๙0-9]$", pieces[-1])
+                and re.match(r"[A-Za-zก-๙0-9]", piece)
+            ):
+                pieces.append(" ")
+            pieces.append(piece)
+            deleted_since_output = False
+        body = "".join(pieces)
+        if not changed:
+            return body
+        body = re.sub(r"[ \t]{2,}", " ", body)
+        body = re.sub(r"[ \t]+(?=[,.;:!?])", "", body)
+        body = re.sub(r"[ \t]+\r?\n", "\n", body)
+        body = re.sub(r"\r?\n[ \t]+", "\n", body)
+        return body.strip(" \t")
 
     @staticmethod
     def subject_for(request: GenerateRequest) -> str | None:
         if request.channel is Channel.CHAT:
             return None
-        language = request.language.value
+        # The raw response is authoritative. Do not emit an English generic subject
+        # merely because the UI language selector was left at its English default
+        # for clearly Thai source content.
+        thai_characters = len(_THAI_TEXT.findall(request.raw_response))
+        latin_characters = len(re.findall(r"[A-Za-z]", request.raw_response))
+        language = (
+            "th"
+            if thai_characters and thai_characters >= latin_characters
+            else request.language.value
+        )
         scenario = request.scenario.value
         return _SUBJECTS[language].get(scenario, _SUBJECTS[language]["general"])
 

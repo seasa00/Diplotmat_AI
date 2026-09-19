@@ -255,6 +255,9 @@ class EditOperation(InternalModel):
     span_id: NonEmptyText
     operation: EditOperationType
     replacement_text: str | None = None
+    # Used only for server-required Thai style rewrites. It is never exposed by
+    # the public response or persisted in diagnostics.
+    conservative_replacement_text: str | None = None
 
 
 class EditPlan(InternalModel):

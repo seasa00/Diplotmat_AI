@@ -5,7 +5,7 @@ from collections.abc import Callable
 from dataclasses import asdict, dataclass
 from typing import TypeVar
 
-from pydantic import BaseModel
+from pydantic import BaseModel, ValidationError
 
 from backend.app.core.exceptions import ApplicationError, InvalidModelResponseError
 from backend.app.core.config import GenerationMode
@@ -189,6 +189,9 @@ class GenerationService:
         }
         self.last_verified_metrics = {
             "edit_rewrite_operation_counts": operation_counts,
+            "edit_rewrite_style_accounting": (
+                self._edit_plan_validator.last_style_rewrite_accounting.copy()
+            ),
         }
         body = self._edit_plan_validator.assemble(normalized_plan)
         if not body:
@@ -237,28 +240,35 @@ class GenerationService:
             in self._edit_plan_validator._normalize(body)
             for item in request.must_not_say
         )
-        return GenerateResponse(
-            draft=Draft(subject=subject, body=body),
-            analysis=MessageAnalysis(
-                emotions=emotions, original_intent=request.goal,
-                facts=[span.text for span, kind in zip(normalized_plan.spans, classifications)
-                       if kind in {"fact", "complaint"}],
-                requested_actions=actions, boundaries=boundaries,
-                risk_flags=emotions,
-            ),
-            transformation={
-                "preserved_points": kept,
-                "removed_elements": removed,
-            },
-            warnings=[],
-            ready_to_send=ReadyToSend(
-                has_clear_action=bool(actions), boundaries_preserved=bool(boundaries),
-                must_include_satisfied=must_include_satisfied,
-                must_not_say_satisfied=must_not_say_satisfied,
-                unsupported_facts_detected=False,
-                unsupported_commitments_detected=False,
-            ),
-        )
+        try:
+            return GenerateResponse(
+                draft=Draft(subject=subject, body=body),
+                analysis=MessageAnalysis(
+                    emotions=emotions,
+                    original_intent=(
+                        request.goal
+                        or "Preserve the meaning and boundaries of the original response."
+                    ),
+                    facts=[span.text for span, kind in zip(normalized_plan.spans, classifications)
+                           if kind in {"fact", "complaint"}],
+                    requested_actions=actions, boundaries=boundaries,
+                    risk_flags=emotions,
+                ),
+                transformation={
+                    "preserved_points": kept,
+                    "removed_elements": removed,
+                },
+                warnings=[],
+                ready_to_send=ReadyToSend(
+                    has_clear_action=bool(actions), boundaries_preserved=bool(boundaries),
+                    must_include_satisfied=must_include_satisfied,
+                    must_not_say_satisfied=must_not_say_satisfied,
+                    unsupported_facts_detected=False,
+                    unsupported_commitments_detected=False,
+                ),
+            )
+        except ValidationError as exc:
+            raise InvalidModelResponseError("edit_rewrite_response_construction_failed") from exc
 
     async def _generate_anchor_rewrite(
         self, request: GenerateRequest

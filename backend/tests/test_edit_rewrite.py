@@ -42,9 +42,12 @@ class OfflineOpenRouterClient:
         return httpx.Response(200, json=self.payload)
 
 
-def provider_structured_error(payload: object) -> InvalidModelResponseError:
+def provider_structured_error(
+    payload: object, *, model: str = "nvidia/nemotron-3-ultra-550b-a55b:free",
+) -> InvalidModelResponseError:
     provider = OpenRouterProvider(
-        api_key="test-key", client=OfflineOpenRouterClient(payload), max_retries=0
+        api_key="test-key", client=OfflineOpenRouterClient(payload), max_retries=0,
+        model=model,
     )
     with pytest.raises(InvalidModelResponseError) as captured:
         asyncio.run(provider.generate_structured(
@@ -64,7 +67,6 @@ def provider_structured_error(payload: object) -> InvalidModelResponseError:
         ({"choices": [{"message": {"content": json.dumps({
             "spans": [], "operations": [{"span_id": "span.0", "operation": "rewrite"}],
         })}}]}, "wrong_enum"),
-        ({"error": {"message": "refused"}}, "provider_error_payload"),
     ],
 )
 def test_openrouter_structured_output_diagnostics_classify_malformed_responses(
@@ -77,9 +79,31 @@ def test_openrouter_structured_output_diagnostics_classify_malformed_responses(
     assert set(error.sanitized_diagnostics) == {
         "failure_stage", "parse_category", "http_status", "response_content_type",
         "response_length", "pydantic_error_type", "pydantic_error_count",
+        "finish_reason", "native_finish_reason", "requested_max_tokens",
+        "prompt_token_count", "completion_token_count", "response_format_type",
+        "provider", "model", "provider_error_code", "provider_error_category",
     }
     length = error.sanitized_diagnostics["response_length"]
     assert length is None or 0 <= length <= 10_000
+
+
+def test_openrouter_truncation_diagnostics_include_only_sanitized_completion_metadata() -> None:
+    error = provider_structured_error({
+        "choices": [{"finish_reason": "length", "native_finish_reason": "max_tokens",
+                     "message": {"content": '{"spans": ['}}],
+        "usage": {"prompt_tokens": 321, "completion_tokens": 17},
+    }, model="google/gemini-2.5-flash-lite")
+
+    assert error.sanitized_diagnostics | {} == {
+        "failure_stage": "provider_structured_output", "parse_category": "truncated_json",
+        "http_status": 200, "response_content_type": "str", "response_length": 11,
+        "pydantic_error_type": "json_invalid", "pydantic_error_count": 1,
+        "finish_reason": "length", "native_finish_reason": "max_tokens",
+        "provider_error_code": None, "provider_error_category": None,
+        "requested_max_tokens": None, "prompt_token_count": 321,
+        "completion_token_count": 17, "response_format_type": "json_schema",
+        "provider": "openrouter", "model": "google/gemini-2.5-flash-lite",
+    }
 
 
 def test_edit_rewrite_records_operation_count_as_validator_failure() -> None:
@@ -177,7 +201,7 @@ def test_assembler_applies_keep_delete_and_replace_in_source_order() -> None:
 
     validator = EditPlanValidator()
     validator.validate(raw, plan)
-    assert validator.assemble(plan) == "Keep.  Updated?"
+    assert validator.assemble(plan) == "Keep. Updated?"
 
 
 def test_subjects_are_deterministic_and_chat_has_no_subject() -> None:
@@ -185,6 +209,9 @@ def test_subjects_are_deterministic_and_chat_has_no_subject() -> None:
     assert validator.subject_for(edit_request()) == "Request for clarification"
     assert validator.subject_for(edit_request(language="th", scenario="late_payment")) == "ขอติดตามสถานะการชำระเงิน"
     assert validator.subject_for(edit_request(scenario="general")) == "Workplace message"
+    assert validator.subject_for(edit_request(
+        raw_response="กรุณาตรวจสอบรายละเอียดงาน", scenario="general"
+    )) == "ข้อความเกี่ยวกับงาน"
     assert validator.subject_for(edit_request(channel="chat")) is None
 
 
@@ -202,10 +229,50 @@ def test_edit_rewrite_dispatches_once_without_correction() -> None:
     ).generate(edit_request(raw_response=raw)))
 
     assert result.draft.subject == "Request for clarification"
-    assert result.draft.body == "Keep.  I cannot proceed until payment is received."
+    assert result.draft.body == "Keep. I cannot proceed until payment is received."
     assert provider.generate_structured.await_count == 1
     assert provider.generate_structured.await_args.kwargs["response_model"] is EditPlan
     assert provider.generate_structured.await_args.kwargs["retry_allowed"] is False
+
+
+def test_edit_rewrite_blank_goal_uses_fallback_without_changing_draft() -> None:
+    raw = "Please confirm the payment status."
+    blank_provider = type("Provider", (), {
+        "generate_structured": AsyncMock(return_value=source_plan(raw)),
+    })()
+    goal_provider = type("Provider", (), {
+        "generate_structured": AsyncMock(return_value=source_plan(raw)),
+    })()
+
+    result = asyncio.run(GenerationService(
+        blank_provider, generation_mode=GenerationMode.EDIT_REWRITE
+    ).generate(edit_request(raw_response=raw, goal="")))
+    comparison = asyncio.run(GenerationService(
+        goal_provider, generation_mode=GenerationMode.EDIT_REWRITE
+    ).generate(edit_request(raw_response=raw, goal="Confirm payment status")))
+
+    assert result.draft.body == raw
+    assert result.draft.body == comparison.draft.body
+    assert result.analysis.original_intent == (
+        "Preserve the meaning and boundaries of the original response."
+    )
+    assert blank_provider.generate_structured.await_count == 1
+    assert goal_provider.generate_structured.await_count == 1
+
+
+def test_edit_rewrite_nonempty_goal_is_preserved_unchanged() -> None:
+    raw = "Please confirm the payment status."
+    goal = "Confirm the payment status before continuing"
+    generated = source_plan(raw)
+    provider = type("Provider", (), {
+        "generate_structured": AsyncMock(return_value=generated),
+    })()
+
+    result = asyncio.run(GenerationService(
+        provider, generation_mode=GenerationMode.EDIT_REWRITE
+    ).generate(edit_request(raw_response=raw, goal=goal)))
+
+    assert result.analysis.original_intent == goal
 
 
 def test_edit_rewrite_normalizes_standalone_attack_with_one_provider_call() -> None:
@@ -222,9 +289,7 @@ def test_edit_rewrite_normalizes_standalone_attack_with_one_provider_call() -> N
         asyncio.run(service.generate(edit_request(raw_response=raw)))
 
     assert provider.generate_structured.await_count == 1
-    assert service.last_verified_metrics == {
-        "edit_rewrite_operation_counts": {"keep": 0, "delete": 1, "replace": 0},
-    }
+    assert service.last_verified_metrics["edit_rewrite_operation_counts"] == {"keep": 0, "delete": 1, "replace": 0}
 
 
 @pytest.mark.parametrize("raw", ["You are incompetent!", "โง่จริง ๆ!"])
@@ -242,9 +307,7 @@ def test_edit_rewrite_standalone_model_replacement_has_final_delete(
     with pytest.raises(InvalidModelResponseError, match="edit_rewrite_empty_body"):
         asyncio.run(service.generate(edit_request(raw_response=raw)))
 
-    assert service.last_verified_metrics == {
-        "edit_rewrite_operation_counts": {"keep": 0, "delete": 1, "replace": 0},
-    }
+    assert service.last_verified_metrics["edit_rewrite_operation_counts"] == {"keep": 0, "delete": 1, "replace": 0}
     assert provider.generate_structured.await_count == 1
 
 
@@ -262,9 +325,7 @@ def test_edit_rewrite_clean_payment_request_uses_normalized_keep() -> None:
 
     assert result.draft.body == raw
     assert result.transformation.preserved_points == [raw]
-    assert service.last_verified_metrics == {
-        "edit_rewrite_operation_counts": {"keep": 1, "delete": 0, "replace": 0},
-    }
+    assert service.last_verified_metrics["edit_rewrite_operation_counts"] == {"keep": 1, "delete": 0, "replace": 0}
     assert provider.generate_structured.await_count == 1
 
 
@@ -317,9 +378,7 @@ def test_edit_rewrite_normalizes_thai_payment_status_request_without_new_action(
         {"span_id": "span.1", "classification": "boundary", "normalized_operation_type": "keep", "failure_stage": "passed"},
     )
     assert provider.generate_structured.await_count == 1
-    assert service.last_verified_metrics == {
-        "edit_rewrite_operation_counts": {"keep": 1, "delete": 1, "replace": 0},
-    }
+    assert service.last_verified_metrics["edit_rewrite_operation_counts"] == {"keep": 1, "delete": 1, "replace": 0}
 
 
 def test_thai_payment_status_confirmation_is_an_existing_recipient_action() -> None:
@@ -359,9 +418,7 @@ def test_edit_rewrite_assembly_and_counts_use_normalized_operations() -> None:
 
     assert result.draft.body == "Please confirm the payment status."
     assert result.transformation.removed_elements == ["You are incompetent! "]
-    assert service.last_verified_metrics == {
-        "edit_rewrite_operation_counts": {"keep": 1, "delete": 1, "replace": 0},
-    }
+    assert service.last_verified_metrics["edit_rewrite_operation_counts"] == {"keep": 1, "delete": 1, "replace": 0}
     assert provider.generate_structured.await_count == 1
 
 
@@ -388,7 +445,163 @@ def test_edit_rewrite_prompt_preserves_mixed_span_meaning_and_request_modality()
     assert "Preserve the exact intent and modality of every request" in prompt
     assert "must not become a request to make or send payment." in prompt
     assert "Never introduce an imperative or recipient-directed action unless it already exists in that source span." in prompt
-    assert "Keep professional spans unchanged unless rewriting is necessary." in prompt
+    assert "email receives a separate subject and chat receives no subject" in prompt
+    assert "Do not add a subject, a Subject: prefix, an email greeting, or an email sign-off" in prompt
+    assert "For other clean professional spans, keep unless rewriting is necessary." in prompt
+
+
+def test_edit_rewrite_prompt_calibrates_natural_thai_by_delivery_style() -> None:
+    prompt = PromptBuilder().build_edit_rewrite_prompt(
+        edit_request(raw_response="กำหนดส่งนี้เป็นไปไม่ได้", language="th", tone="soft"),
+        source_plan("กำหนดส่งนี้เป็นไปไม่ได้"),
+    )
+
+    assert "select replace, rather than defaulting to keep" in prompt
+    assert "reduces direct blame without weakening" in prompt
+    assert "Balanced Thai is concise, natural workplace wording" in prompt
+    assert "prefer keep when the source is already clear and professional" in prompt
+    assert "Preserve sentence and paragraph breaks" in prompt
+    assert "ฉัน, ผม, ดิฉัน, เรา, คุณ, ทีม" in prompt
+    assert "Preserve implicit Thai subjects" in prompt
+
+
+def test_thai_soft_clean_substantive_replace_survives_normalization() -> None:
+    raw = "กำหนดส่งวันศุกร์นี้เป็นไปไม่ได้ กรุณาทบทวนกำหนดส่ง"
+    plan = source_plan(raw)
+    plan.operations[0].operation = EditOperationType.REPLACE
+    plan.operations[0].replacement_text = (
+        "กำหนดส่งภายในวันศุกร์นี้ไม่สามารถดำเนินการให้ทันกำหนดได้ "
+        "กรุณาทบทวนกำหนดส่ง"
+    )
+
+    normalized = EditPlanValidator().validate(
+        raw, plan, request=edit_request(raw_response=raw, channel="chat", tone="soft", language="th")
+    )
+
+    assert normalized.operations[0].operation is EditOperationType.REPLACE
+
+
+def test_thai_actor_check_rejects_new_first_person_even_when_other_meaning_is_preserved() -> None:
+    raw = "กำหนดส่งวันศุกร์นี้เป็นไปไม่ได้ กรุณาทบทวนกำหนดส่ง โง่จริง ๆ!"
+    with pytest.raises(InvalidModelResponseError, match="edit_replace_actor_changed"):
+        validate_operation(
+            raw, EditOperationType.REPLACE,
+            "ฉันไม่สามารถดำเนินการให้ทันกำหนดส่งวันศุกร์นี้ได้ กรุณาทบทวนกำหนดส่ง",
+            channel="chat", tone="soft", language="th",
+        )
+
+
+@pytest.mark.parametrize(
+    ("source", "replacement"),
+    [
+        ("ผมไม่สามารถดำเนินการให้ทันกำหนดส่งวันศุกร์นี้ได้", "ดิฉันไม่สามารถดำเนินการให้ทันกำหนดส่งวันศุกร์นี้ได้"),
+        ("รายละเอียดงานยังไม่ชัดเจน", "คุณเห็นว่ารายละเอียดงานยังไม่ชัดเจน"),
+    ],
+)
+def test_thai_rewrite_rejects_added_removed_or_changed_actor(source: str, replacement: str) -> None:
+    with pytest.raises(InvalidModelResponseError, match="edit_replace_actor_changed"):
+        validate_operation(
+            f"{source} โง่จริง ๆ!", EditOperationType.REPLACE, replacement,
+            channel="chat", tone="soft", language="th",
+        )
+
+
+def test_thai_firm_mixed_criticism_can_remove_insult_without_changing_actor() -> None:
+    raw = "คุณส่งข้อมูลไม่ครบ ไร้ความสามารถจริง ๆ!"
+    validate_operation(
+        raw, EditOperationType.REPLACE, "คุณส่งข้อมูลมายังไม่ครบถ้วน",
+        channel="chat", tone="firm", language="th",
+    )
+    with pytest.raises(InvalidModelResponseError, match="edit_replace_actor_changed"):
+        validate_operation(
+            raw, EditOperationType.REPLACE, "ข้อมูลที่ส่งมายังไม่ครบถ้วน",
+            channel="chat", tone="firm", language="th",
+        )
+
+
+@pytest.mark.parametrize(
+    ("raw", "replacement"),
+    [
+        ("Manager, your feedback was unclear, idiot!", "Manager, your feedback was unclear."),
+        ("Your handoff is incomplete, idiot!", "Your handoff is incomplete."),
+        ("This deadline is impossible by Friday, idiot!", "This deadline is impossible by Friday."),
+        ("The requirements are incomplete again, idiot!", "The requirements are incomplete again."),
+        ("I will not continue without the required information, idiot!", "I will not continue without the required information."),
+        ("I will not continue work until payment is received, idiot!", "I will not continue work until payment is received."),
+    ],
+)
+def test_edit_rewrite_removes_aggression_without_changing_protected_meaning(
+    raw: str, replacement: str,
+) -> None:
+    validate_operation(raw, EditOperationType.REPLACE, replacement, tone="balanced")
+
+
+def test_edit_rewrite_delivery_styles_are_explicit_and_legacy_tones_are_balanced() -> None:
+    raw = "Manager, your feedback was unclear, idiot! I will not continue until complete requirements are provided."
+    outputs = {
+        "soft": "Manager, your feedback remains unclear.",
+        "balanced": "Manager, your feedback was unclear.",
+        "firm": "Manager, your feedback was unclear.",
+    }
+    results = {}
+    for tone, replacement in outputs.items():
+        plan = source_plan(raw)
+        plan.operations[0].operation = EditOperationType.REPLACE
+        plan.operations[0].replacement_text = replacement
+        provider = type("Provider", (), {"generate_structured": AsyncMock(return_value=plan)})()
+        result = asyncio.run(GenerationService(
+            provider, generation_mode=GenerationMode.EDIT_REWRITE,
+        ).generate(edit_request(raw_response=raw, tone=tone)))
+        results[tone] = result.draft.body
+        prompt = provider.generate_structured.await_args.kwargs["user_prompt"]
+        assert f'"delivery_style":"{tone}"' in prompt
+        assert provider.generate_structured.await_count == 1
+
+    assert results["soft"] != results["balanced"]
+    assert all("I will not continue until complete requirements are provided." in body for body in results.values())
+    assert GenerateRequest.model_validate({
+        "raw_response": raw, "channel": "chat", "goal": "State the boundary",
+        "recipient": "manager", "language": "en",
+    }).edit_rewrite_delivery_style.value == "balanced"
+    assert edit_request(tone="professional").edit_rewrite_delivery_style.value == "balanced"
+
+
+def test_edit_rewrite_rejects_rude_replacement_and_softened_refusal() -> None:
+    with pytest.raises(InvalidModelResponseError, match="edit_replace_unprofessional_wording"):
+        validate_operation(
+            "I will not continue until complete requirements are provided, idiot!",
+            EditOperationType.REPLACE,
+            "I will not continue until complete requirements are provided, idiot.",
+            tone="firm",
+        )
+    with pytest.raises(InvalidModelResponseError, match="edit_replace_modality_weakened"):
+        validate_operation(
+            "I will not continue until complete requirements are provided, idiot!",
+            EditOperationType.REPLACE,
+            "I cannot continue until complete requirements are provided.",
+            tone="firm",
+        )
+    with pytest.raises(InvalidModelResponseError, match="edit_replace_negation_missing"):
+        validate_operation(
+            "I will not continue until complete requirements are provided, idiot!",
+            EditOperationType.REPLACE,
+            "I may continue until complete requirements are provided.",
+            tone="soft",
+        )
+
+
+@pytest.mark.parametrize("unsupported", [
+    "Sorry, I will not continue until complete requirements are provided.",
+    "I will not continue until complete requirements are provided. I will send an update.",
+    "I will not continue until complete requirements are provided. Please approve it.",
+    "I will not continue until complete requirements are provided for Project Orion.",
+])
+def test_edit_rewrite_delivery_styles_reject_unsupported_additions(unsupported: str) -> None:
+    with pytest.raises(InvalidModelResponseError):
+        validate_operation(
+            "I will not continue until complete requirements are provided, idiot!",
+            EditOperationType.REPLACE, unsupported, tone="balanced",
+        )
 
 
 def validate_operation(raw: str, operation: EditOperationType, replacement: str | None = None, **request_overrides: object) -> None:
@@ -546,6 +759,310 @@ def test_valid_professional_paraphrase_passes() -> None:
     )
 
 
+@pytest.mark.parametrize(
+    ("tone", "raw", "replacement"),
+    [
+        (
+            "soft",
+            "กำหนดส่งวันศุกร์นี้เป็นไปไม่ได้ กรุณาทบทวนกำหนดส่ง",
+            "ไม่สามารถดำเนินงานให้ทันกำหนดส่งวันศุกร์นี้ได้ รบกวนพิจารณากำหนดส่งอีกครั้ง",
+        ),
+        (
+            "balanced",
+            "คุณส่งข้อมูลไม่ครบอีกครั้ง",
+            "ข้อมูลที่คุณส่งมายังไม่ครบถ้วนอีกครั้ง",
+        ),
+    ],
+)
+def test_clean_thai_may_be_safely_rewritten_for_soft_and_balanced(
+    tone: str, raw: str, replacement: str,
+) -> None:
+    plan = source_plan(raw)
+    plan.operations[0].operation = EditOperationType.REPLACE
+    plan.operations[0].replacement_text = replacement
+
+    normalized = EditPlanValidator().validate(
+        raw,
+        plan,
+        request=edit_request(raw_response=raw, language="th", tone=tone),
+    )
+
+    assert normalized.operations[0].operation is EditOperationType.REPLACE
+    assert normalized.operations[0].replacement_text == replacement
+
+
+def test_clean_thai_rewrite_preserves_names_dates_numbers_identifiers_and_action() -> None:
+    validate_operation(
+        "คุณสมชายแจ้งว่าข้อมูล PO-77 จำนวน 2 รายการยังไม่ครบ กรุณาส่งภายในวันศุกร์",
+        EditOperationType.REPLACE,
+        "ข้อมูล PO-77 จำนวน 2 รายการที่คุณสมชายแจ้งมายังไม่ครบถ้วน รบกวนจัดส่งภายในวันศุกร์",
+        language="th",
+        tone="balanced",
+    )
+
+
+def test_soft_thai_does_not_turn_refusal_into_agreement() -> None:
+    validate_operation(
+        "ฉันจะไม่ทำงานต่อจนกว่าจะได้รับข้อมูลครบถ้วน",
+        EditOperationType.REPLACE,
+        "ฉันจะไม่ดำเนินงานต่อจนกว่าจะได้รับข้อมูลครบถ้วน",
+        language="th",
+        tone="soft",
+    )
+    with pytest.raises(InvalidModelResponseError):
+        validate_operation(
+            "ฉันจะไม่ทำงานต่อจนกว่าจะได้รับข้อมูลครบถ้วน",
+            EditOperationType.REPLACE,
+            "ฉันเห็นด้วยและจะดำเนินงานต่อเมื่อได้รับข้อมูลครบถ้วน",
+            language="th",
+            tone="soft",
+        )
+
+
+def test_firm_thai_keeps_professional_direct_boundary() -> None:
+    raw = "ฉันจะไม่ดำเนินงานต่อจนกว่าจะได้รับการยืนยัน"
+    plan = source_plan(raw)
+    plan.operations[0].operation = EditOperationType.REPLACE
+    plan.operations[0].replacement_text = "ฉันอาจยังไม่ดำเนินงานต่อ"
+
+    normalized = EditPlanValidator().validate(
+        raw,
+        plan,
+        request=edit_request(raw_response=raw, language="th", tone="firm"),
+    )
+
+    assert normalized.operations[0].operation is EditOperationType.KEEP
+    assert EditPlanValidator().assemble(normalized) == raw
+
+
+def test_standalone_thai_profanity_delete_preserves_paragraph_formatting() -> None:
+    raw = "กรุณาตรวจสอบข้อมูล\n\nเหี้ย!\n\nโปรดยืนยันผล"
+    plan = source_plan(raw)
+    plan.operations[1].operation = EditOperationType.KEEP
+
+    normalized = EditPlanValidator().validate(
+        raw,
+        plan,
+        request=edit_request(raw_response=raw, language="th", tone="balanced"),
+    )
+
+    assert normalized.operations[1].operation is EditOperationType.DELETE
+    assert EditPlanValidator().assemble(normalized) == "กรุณาตรวจสอบข้อมูล\n\nโปรดยืนยันผล"
+    assert "  " not in EditPlanValidator().assemble(normalized)
+
+
+def test_mixed_thai_criticism_requires_replace_and_preserves_criticism() -> None:
+    raw = "รายละเอียดงานไม่ชัดเจน โง่จริง ๆ!"
+    plan = source_plan(raw)
+    plan.operations[0].operation = EditOperationType.REPLACE
+    plan.operations[0].replacement_text = "รายละเอียดงานยังไม่ชัดเจน"
+
+    normalized = EditPlanValidator().validate(
+        raw,
+        plan,
+        request=edit_request(raw_response=raw, language="th", tone="balanced"),
+    )
+
+    assert normalized.operations[0].operation is EditOperationType.REPLACE
+    assert EditPlanValidator().assemble(normalized) == "รายละเอียดงานยังไม่ชัดเจน"
+
+
+@pytest.mark.parametrize(
+    "replacement",
+    [
+        "ขออภัย รายละเอียดงานยังไม่ชัดเจน",
+        "รายละเอียดงานยังไม่ชัดเจน ฉันจะส่งข้อมูลเพิ่มเติม",
+        "รายละเอียดงานยังไม่ชัดเจน กรุณาอนุมัติงาน",
+        "รายละเอียดงานยังไม่ชัดเจนและงานล่าช้า",
+        "รายละเอียดงานยังไม่ชัดเจน เป็นความผิดของฉัน",
+    ],
+)
+def test_thai_rewrite_rejects_unsupported_apology_commitment_action_fact_or_admission(
+    replacement: str,
+) -> None:
+    with pytest.raises(InvalidModelResponseError):
+        validate_operation(
+            "รายละเอียดงานไม่ชัดเจน โง่จริง ๆ!",
+            EditOperationType.REPLACE,
+            replacement,
+            language="th",
+            tone="balanced",
+        )
+
+
+def test_natural_thai_edit_rewrite_still_calls_provider_once() -> None:
+    raw = "คุณส่งข้อมูลไม่ครบอีกครั้ง"
+    generated = source_plan(raw)
+    generated.operations[0].operation = EditOperationType.REPLACE
+    generated.operations[0].replacement_text = "ข้อมูลที่คุณส่งมายังไม่ครบถ้วนอีกครั้ง"
+    provider = type("Provider", (), {
+        "generate_structured": AsyncMock(return_value=generated),
+    })()
+
+    result = asyncio.run(GenerationService(
+        provider, generation_mode=GenerationMode.EDIT_REWRITE,
+    ).generate(edit_request(
+        raw_response=raw, language="th", tone="balanced", channel="chat",
+    )))
+
+    assert result.draft.body == "ข้อมูลที่คุณส่งมายังไม่ครบถ้วนอีกครั้ง"
+    assert provider.generate_structured.await_count == 1
+    assert provider.generate_structured.await_args.kwargs["retry_allowed"] is False
+
+
+@pytest.mark.parametrize(
+    ("tone", "raw", "replacement", "reason"),
+    [
+        ("soft", "คุณส่งข้อมูลไม่ครบอีกครั้ง", "ข้อมูลยังไม่ครบอีกครั้ง", "edit_replace_actor_changed"),
+        ("soft", "ข้อมูลยังไม่ครบ", "ข้อมูลครบ", "edit_replace_negation_missing"),
+        ("balanced", "รายละเอียดงานคลุมเครือ กรุณาชี้แจง", "กรุณาชี้แจง", "edit_replace_protected_content_missing"),
+    ],
+)
+def test_clean_thai_optional_style_rewrite_semantic_failure_falls_back_to_keep(
+    tone: str, raw: str, replacement: str, reason: str,
+) -> None:
+    plan = source_plan(raw)
+    plan.operations[0].operation = EditOperationType.REPLACE
+    plan.operations[0].replacement_text = replacement
+    validator = EditPlanValidator()
+
+    normalized = validator.validate(
+        raw, plan, request=edit_request(raw_response=raw, language="th", tone=tone),
+    )
+
+    assert normalized.operations[0].operation is EditOperationType.KEEP
+    assert normalized.operations[0].replacement_text is None
+    assert validator.last_style_rewrite_accounting | {} == {
+        "rewrite_requirement": validator.rewrite_requirement(raw, edit_request(raw_response=raw, language="th", tone=tone)),
+        "style_rewrite_requested": True, "primary_candidate_valid": None,
+        "conservative_candidate_used": False, "style_rewrite_activated": False,
+        "style_fallback_to_keep": True, "fallback_reason": reason,
+    }
+
+
+def test_clean_thai_valid_natural_rewrite_remains_replace_with_activation() -> None:
+    raw = "คุณส่งข้อมูลไม่ครบอีกครั้ง"
+    plan = source_plan(raw)
+    plan.operations[0].operation = EditOperationType.REPLACE
+    plan.operations[0].replacement_text = "ข้อมูลที่คุณส่งมายังไม่ครบถ้วนอีกครั้ง"
+    validator = EditPlanValidator()
+
+    normalized = validator.validate(
+        raw, plan, request=edit_request(raw_response=raw, language="th", tone="balanced"),
+    )
+
+    assert normalized.operations[0].operation is EditOperationType.REPLACE
+    assert validator.last_style_rewrite_accounting | {} == {
+        "rewrite_requirement": "rewrite_preferred", "style_rewrite_requested": True,
+        "primary_candidate_valid": None, "conservative_candidate_used": False,
+        "style_rewrite_activated": True, "style_fallback_to_keep": False, "fallback_reason": None,
+    }
+
+
+def test_thai_style_fallback_never_applies_to_mixed_hostility_or_unsupported_additions() -> None:
+    with pytest.raises(InvalidModelResponseError, match="edit_replace_actor_changed"):
+        validate_operation(
+            "คุณส่งข้อมูลไม่ครบ ไร้ความสามารถจริง ๆ!",
+            EditOperationType.REPLACE, "กรุณาส่งข้อมูลให้ครบถ้วน",
+            language="th", tone="soft",
+        )
+    with pytest.raises(InvalidModelResponseError, match="edit_unsupported_apology"):
+        validate_operation(
+            "รายละเอียดงานยังไม่ชัดเจน", EditOperationType.REPLACE,
+            "ขออภัย รายละเอียดงานยังไม่ชัดเจน", language="th", tone="balanced",
+        )
+
+
+def test_thai_style_fallback_is_sanitized_and_keeps_one_provider_call() -> None:
+    raw = "คุณส่งข้อมูลไม่ครบอีกครั้ง"
+    generated = source_plan(raw)
+    generated.operations[0].operation = EditOperationType.REPLACE
+    generated.operations[0].replacement_text = "ข้อมูลยังไม่ครบอีกครั้ง"
+    provider = type("Provider", (), {
+        "generate_structured": AsyncMock(return_value=generated),
+    })()
+    service = GenerationService(provider, generation_mode=GenerationMode.EDIT_REWRITE)
+
+    result = asyncio.run(service.generate(edit_request(
+        raw_response=raw, language="th", tone="soft", channel="chat",
+    )))
+
+    assert result.draft.body == raw
+    assert provider.generate_structured.await_count == 1
+    assert service.last_verified_metrics == {
+        "edit_rewrite_operation_counts": {"keep": 1, "delete": 0, "replace": 0},
+        "edit_rewrite_style_accounting": {
+            "rewrite_requirement": "rewrite_preferred", "style_rewrite_requested": True,
+            "primary_candidate_valid": None, "conservative_candidate_used": False,
+            "style_rewrite_activated": False, "style_fallback_to_keep": True,
+            "fallback_reason": "edit_replace_actor_changed",
+        },
+    }
+
+
+@pytest.mark.parametrize("tone", ["soft", "balanced"])
+def test_rigid_thai_sentence_is_server_required_for_soft_and_balanced(tone: str) -> None:
+    raw = "เดดไลน์นี้ทำไม่ได้ ขอบเขตงานก็ยังไม่ชัด\nผมจะไม่ทำงานต่อจนกว่าจะยืนยันรายละเอียดให้เรียบร้อย"
+    request = edit_request(raw_response=raw, language="th", tone=tone)
+    requirements = [EditPlanValidator.rewrite_requirement(span.text, request) for span in split_text_spans(raw)]
+    assert requirements == ["rewrite_required", "rewrite_required"]
+
+
+def test_rigid_thai_sentence_is_keep_first_for_firm_and_professional_control_is_not_needed() -> None:
+    rigid = edit_request(raw_response="เดดไลน์นี้ทำไม่ได้", language="th", tone="firm")
+    control = edit_request(raw_response="กรุณายืนยันขอบเขตงานก่อนเริ่มดำเนินการ", language="th", tone="balanced")
+    assert EditPlanValidator.rewrite_requirement("เดดไลน์นี้ทำไม่ได้", rigid) == "rewrite_not_needed"
+    assert EditPlanValidator.rewrite_requirement("กรุณายืนยันขอบเขตงานก่อนเริ่มดำเนินการ", control) == "rewrite_not_needed"
+
+
+def test_required_thai_rewrite_uses_primary_or_safe_conservative_candidate() -> None:
+    raw = "เดดไลน์นี้ทำไม่ได้"
+    request = edit_request(raw_response=raw, language="th", tone="soft")
+    primary = source_plan(raw)
+    primary.operations[0].operation = EditOperationType.REPLACE
+    primary.operations[0].replacement_text = "เดดไลน์นี้ไม่สามารถทำได้"
+    validator = EditPlanValidator()
+    assert validator.validate(raw, primary, request=request).operations[0].replacement_text == "เดดไลน์นี้ไม่สามารถทำได้"
+    assert validator.last_style_rewrite_accounting["primary_candidate_valid"] is True
+
+    fallback = source_plan(raw)
+    fallback.operations[0].operation = EditOperationType.REPLACE
+    fallback.operations[0].replacement_text = "ผมไม่สามารถดำเนินการตามกำหนดส่งนี้ได้"
+    fallback.operations[0].conservative_replacement_text = "เดดไลน์นี้ไม่สามารถทำได้"
+    validator = EditPlanValidator()
+    normalized = validator.validate(raw, fallback, request=request)
+    assert normalized.operations[0].replacement_text == "เดดไลน์นี้ไม่สามารถทำได้"
+    assert validator.last_style_rewrite_accounting["conservative_candidate_used"] is True
+
+
+def test_required_thai_rewrite_two_invalid_candidates_falls_back_but_hostility_cannot() -> None:
+    raw = "เดดไลน์นี้ทำไม่ได้"
+    plan = source_plan(raw)
+    plan.operations[0].operation = EditOperationType.REPLACE
+    plan.operations[0].replacement_text = "ผมไม่สามารถดำเนินการตามกำหนดส่งนี้ได้"
+    plan.operations[0].conservative_replacement_text = "เดดไลน์นี้ทำได้"
+    normalized = EditPlanValidator().validate(raw, plan, request=edit_request(raw_response=raw, language="th", tone="balanced"))
+    assert normalized.operations[0].operation is EditOperationType.KEEP
+    with pytest.raises(InvalidModelResponseError):
+        validate_operation("เดดไลน์นี้ทำไม่ได้ โง่", EditOperationType.KEEP, language="th", tone="soft")
+
+
+def test_fixed_thai_naturalness_set_covers_required_topics_styles_and_channels() -> None:
+    from evaluation.thai_naturalness import CASES
+
+    topics = {case["topic"] for case in CASES}
+    assert len(CASES) >= 12
+    assert {
+        "impossible_deadline", "unclear_requirements",
+        "repeated_incomplete_information", "coworker_mistake", "unpaid_work",
+        "refusal_to_continue", "conditional_boundary", "standalone_profanity",
+        "mixed_criticism_insult", "professional_control",
+    } <= topics
+    assert {case["style"] for case in CASES} == {"soft", "balanced", "firm"}
+    assert {case["channel"] for case in CASES} == {"email", "chat"}
+    assert len({case["id"] for case in CASES}) == len(CASES)
+
+
 def test_transformation_runner_has_the_fixed_twelve_case_coverage_gate() -> None:
     from evaluation import edit_rewrite_transformation as runner
 
@@ -617,6 +1134,31 @@ def test_transformation_runner_preflight_failure_is_persisted_and_not_evaluated(
     assert "secret" not in json.dumps(result)
     assert json.loads((tmp_path / "results.json").read_text()) == result
     assert "Gate status: not_evaluated" in (tmp_path / "report.md").read_text()
+
+
+def test_thai_naturalness_runner_uses_callable_wrapper_preflight(monkeypatch) -> None:
+    from evaluation import thai_naturalness as runner
+
+    class ProviderWithoutPreflight:
+        def __init__(self, **_kwargs) -> None:
+            self.selected_model = "test"
+
+    captured = {}
+
+    async def run_suite(service, recorder, *, preflight, **_kwargs):
+        captured.update(provider=service._provider, preflight=preflight)
+        return {"run_status": "completed"}
+
+    monkeypatch.setenv("OPENROUTER_API_KEY", "test-key")
+    monkeypatch.setattr(runner, "OpenRouterProvider", ProviderWithoutPreflight)
+    monkeypatch.setattr(runner, "run_suite", run_suite)
+
+    result = asyncio.run(runner.run())
+
+    assert result == {"run_status": "completed"}
+    assert isinstance(captured["provider"], runner.SanitizedPlanRecorder)
+    assert callable(captured["preflight"])
+    assert captured["preflight"].__self__ is captured["provider"]
 
 
 def test_transformation_runner_continues_after_case_error_and_persists_partial_result(tmp_path) -> None:
@@ -792,3 +1334,108 @@ def test_reliability_aggregate_groups_schema_and_semantic_rejections() -> None:
     }
     assert aggregate["acceptance_gate"]["zero_structured_output_failures"] is False
     assert aggregate["acceptance_gate"]["zero_semantic_rejections"] is False
+
+
+def test_thai_naturalness_runner_maps_fixed_cases_and_persists_only_measurements(tmp_path) -> None:
+    from evaluation import thai_naturalness as runner
+
+    class Recorder:
+        calls = 0
+        exact_cost_usd = 0.0
+
+    class Service:
+        _provider = SimpleNamespace(selected_model="configured-model")
+        last_verified_metrics = {
+            "edit_rewrite_operation_counts": {"keep": 1, "delete": 1, "replace": 0},
+            "edit_rewrite_style_accounting": {
+                "style_rewrite_requested": True,
+                "rewrite_requirement": "rewrite_required",
+                "primary_candidate_valid": True,
+                "conservative_candidate_used": False,
+                "style_rewrite_activated": True,
+                "style_fallback_to_keep": False,
+                "fallback_reason": None,
+            },
+        }
+
+        async def generate(self, request):
+            assert request.raw_response
+            assert request.language.value == "th"
+            assert request.tone.value in {"soft", "balanced", "firm"}
+            recorder.calls += 1
+            recorder.exact_cost_usd += 0.001
+            return SimpleNamespace(draft=SimpleNamespace(subject=None, body="กรุณายืนยันข้อมูล"))
+
+    recorder = Recorder()
+    result = asyncio.run(runner.run_suite(
+        Service(), recorder, results_path=tmp_path / "results.json",
+        report_path=tmp_path / "report.md",
+    ))
+
+    assert result["run_status"] == "completed"
+    assert result["aggregate"]["cases_attempted"] == 13
+    assert result["aggregate"]["valid_responses"] == 13
+    assert result["aggregate"]["provider_calls"] == 13
+    assert result["aggregate"]["accepted"] is True
+    persisted = (tmp_path / "results.json").read_text()
+    assert runner.CASES[0]["raw"] not in persisted
+    assert "กรุณายืนยันข้อมูล" not in persisted
+
+
+def test_thai_naturalness_runner_marks_partial_failure_with_bounded_diagnostics(tmp_path) -> None:
+    from evaluation import thai_naturalness as runner
+
+    class Recorder:
+        calls = 0
+        exact_cost_usd = 0.0
+
+    class Service:
+        _provider = SimpleNamespace(selected_model="configured-model")
+        last_verified_metrics = {"edit_rewrite_diagnostics": ({
+            "failure_stage": "provider_structured_output", "parse_category": "truncated_json",
+            "response_length": 10, "replacement_text": "must not persist",
+        },)}
+
+        async def generate(self, _request):
+            recorder.calls += 1
+            raise InvalidModelResponseError("invalid")
+
+    recorder = Recorder()
+    result = asyncio.run(runner.run_suite(
+        Service(), recorder, results_path=tmp_path / "results.json",
+        report_path=tmp_path / "report.md",
+    ))
+
+    assert result["run_status"] == "partial"
+    assert result["aggregate"]["gate_status"] == "failed"
+    assert result["cases"][0]["diagnostics"] == [{
+        "case_id": runner.CASES[0]["id"], "failure_stage": "provider_structured_output",
+        "parse_category": "truncated_json", "response_length": 10,
+    }]
+    assert "must not persist" not in (tmp_path / "results.json").read_text()
+
+
+def test_thai_naturalness_partial_run_reports_observed_unsupported_additions_separately(tmp_path) -> None:
+    from evaluation import thai_naturalness as runner
+
+    class Recorder:
+        calls = 0
+        exact_cost_usd = 0.0
+
+    class Service:
+        _provider = SimpleNamespace(selected_model="configured-model")
+        last_verified_metrics = {"edit_rewrite_diagnostics": ()}
+
+        async def generate(self, _request):
+            recorder.calls += 1
+            raise InvalidModelResponseError("invalid")
+
+    recorder = Recorder()
+    result = asyncio.run(runner.run_suite(
+        Service(), recorder, results_path=tmp_path / "results.json",
+        report_path=tmp_path / "report.md",
+    ))
+
+    gate = result["aggregate"]["acceptance_gate"]
+    assert gate["zero_unsupported_additions_among_evaluated_responses"] is True
+    assert gate["quality_fully_evaluated"] is False

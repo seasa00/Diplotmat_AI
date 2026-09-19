@@ -53,6 +53,7 @@ class OpenRouterProvider(LLMProvider):
         self._timeout_seconds = timeout_seconds
         self._max_retries = min(max(max_retries, 0), 1)
         self._last_retry_count = 0
+        self._last_response_diagnostics: dict[str, object] = {}
         self._client = client or httpx.AsyncClient()
 
     @property
@@ -67,6 +68,11 @@ class OpenRouterProvider(LLMProvider):
     def last_retry_count(self) -> int:
         return self._last_retry_count
 
+    @property
+    def last_response_diagnostics(self) -> dict[str, object]:
+        """Bounded response metadata, deliberately excluding all response content."""
+        return dict(self._last_response_diagnostics)
+
     async def generate_structured(
         self,
         *,
@@ -76,6 +82,7 @@ class OpenRouterProvider(LLMProvider):
         retry_allowed: bool = True,
     ) -> T:
         self._last_retry_count = 0
+        self._last_response_diagnostics = {}
         messages = [
             {"role": "system", "content": system_prompt},
             {"role": "user", "content": user_prompt},
@@ -138,17 +145,32 @@ class OpenRouterProvider(LLMProvider):
                 raise mapped_error
 
             content: Any = None
+            data: Any = None
             try:
                 data = response.json()
-                if isinstance(data, dict) and "error" in data:
-                    raise ValueError("OpenRouter response contained an error payload.")
-                content = data["choices"][0]["message"]["content"]
+                content = self._response_content(data)
+                provider_error = self._provider_error_metadata(data)
+                if provider_error is not None:
+                    error = LLMProviderError()
+                    error.sanitized_diagnostics = self._response_diagnostics(
+                        None, content, response.status_code, data, payload,
+                        parse_category="provider_error", provider_error=provider_error,
+                    )
+                    self._last_response_diagnostics = error.sanitized_diagnostics
+                    raise error
                 if not isinstance(content, str):
                     raise ValueError("OpenRouter response content is not text.")
                 if not content.strip():
                     raise ValueError("OpenRouter response content is empty.")
                 normalized = self._normalize_json_content(content)
-                return response_model.model_validate_json(normalized)
+                result = response_model.model_validate_json(normalized)
+                self._last_response_diagnostics = self._response_diagnostics(
+                    None, content, response.status_code, data, payload,
+                    parse_category="valid_structured_output",
+                )
+                return result
+            except LLMProviderError:
+                raise
             except (KeyError, IndexError, TypeError, ValueError, ValidationError) as exc:
                 if attempt == retry_limit:
                     error = InvalidModelResponseError(
@@ -156,9 +178,10 @@ class OpenRouterProvider(LLMProvider):
                         validation_details=self.sanitize_validation_details(exc),
                     )
                     # This deliberately excludes content, prompts, and credentials.
-                    error.sanitized_diagnostics = self._structured_output_diagnostics(
-                        exc, content, response.status_code
+                    error.sanitized_diagnostics = self._response_diagnostics(
+                        exc, content, response.status_code, data, payload
                     )
+                    self._last_response_diagnostics = error.sanitized_diagnostics
                     raise error from None
                 request_messages = [
                     *messages,
@@ -180,48 +203,159 @@ class OpenRouterProvider(LLMProvider):
         return "schema_validation_failed"
 
     @staticmethod
-    def _structured_output_diagnostics(
-        exc: Exception, content: Any, http_status: int | None
+    def _response_diagnostics(
+        exc: Exception,
+        content: Any,
+        http_status: int | None,
+        response_data: Any,
+        request_payload: dict[str, Any],
+        *,
+        parse_category: str | None = None,
+        provider_error: dict[str, str | None] | None = None,
     ) -> dict[str, object]:
-        """Return bounded metadata for a rejected structured response only."""
+        """Return bounded response metadata without retaining model or prompt text."""
         errors = exc.errors() if isinstance(exc, ValidationError) else ()
         error_types = [str(error.get("type", "validation_error")) for error in errors]
-        if isinstance(exc, ValidationError) and "json_invalid" in error_types:
+        choice = OpenRouterProvider._first_choice(response_data)
+        finish_reason = choice.get("finish_reason")
+        if parse_category is not None:
+            resolved_category = parse_category
+        elif isinstance(exc, ValidationError) and "json_invalid" in error_types:
             stripped = content.strip() if isinstance(content, str) else ""
-            parse_category = (
-                "truncated_json" if stripped.startswith(("{", "[")) else "non_json_text"
+            resolved_category = (
+                "truncated_json"
+                if OpenRouterProvider._normal_generation_finish(finish_reason)
+                and stripped.startswith(("{", "["))
+                and OpenRouterProvider._incomplete_json_document(stripped)
+                else "non_json_text"
             )
         elif isinstance(exc, ValidationError) and "enum" in error_types:
-            parse_category = "wrong_enum"
+            resolved_category = "wrong_enum"
         elif isinstance(exc, ValidationError) and "missing" in error_types:
-            parse_category = "missing_fields"
+            resolved_category = "missing_fields"
         elif isinstance(exc, KeyError):
-            parse_category = "response_content_missing"
+            resolved_category = "response_content_missing"
         elif isinstance(exc, IndexError):
-            parse_category = "response_choices_missing"
+            resolved_category = "response_choices_missing"
         elif isinstance(exc, TypeError):
-            parse_category = "response_content_non_text"
+            resolved_category = "response_content_non_text"
         elif isinstance(exc, ValueError):
             message = str(exc)
-            if "error payload" in message:
-                parse_category = "provider_error_payload"
-            elif "empty" in message:
-                parse_category = "empty_content"
+            if "empty" in message:
+                resolved_category = "empty_content"
             elif "not text" in message:
-                parse_category = "response_content_non_text"
+                resolved_category = "response_content_non_text"
             else:
-                parse_category = "response_payload_invalid"
+                resolved_category = "response_payload_invalid"
         else:
-            parse_category = "schema_validation_failed"
+            resolved_category = "schema_validation_failed"
+        usage = response_data.get("usage") if isinstance(response_data, dict) else {}
+        usage = usage if isinstance(usage, dict) else {}
+        response_format = request_payload.get("response_format")
         return {
             "failure_stage": "provider_structured_output",
-            "parse_category": parse_category,
+            "parse_category": resolved_category,
             "http_status": http_status,
             "response_content_type": type(content).__name__ if content is not None else None,
             "response_length": min(len(content), 10_000) if isinstance(content, str) else None,
             "pydantic_error_type": error_types[0] if error_types else None,
             "pydantic_error_count": len(error_types),
+            "finish_reason": finish_reason,
+            "native_finish_reason": choice.get("native_finish_reason"),
+            "provider_error_code": provider_error.get("code") if provider_error else None,
+            "provider_error_category": provider_error.get("category") if provider_error else None,
+            "requested_max_tokens": request_payload.get("max_tokens"),
+            "prompt_token_count": usage.get("prompt_tokens"),
+            "completion_token_count": usage.get("completion_tokens"),
+            "response_format_type": response_format.get("type") if isinstance(response_format, dict) else None,
+            "provider": "openrouter",
+            "model": request_payload.get("model"),
         }
+
+    @staticmethod
+    def _first_choice(response_data: Any) -> dict[str, Any]:
+        if not isinstance(response_data, dict):
+            return {}
+        choices = response_data.get("choices")
+        if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+            return {}
+        return choices[0]
+
+    @classmethod
+    def _response_content(cls, response_data: Any) -> Any:
+        message = cls._first_choice(response_data).get("message")
+        return message.get("content") if isinstance(message, dict) else None
+
+    @classmethod
+    def _provider_error_metadata(cls, response_data: Any) -> dict[str, str | None] | None:
+        """Classify upstream-shaped payloads without retaining their text fields."""
+        if not isinstance(response_data, dict):
+            return {"code": None, "category": "malformed_response"}
+        explicit_error = response_data.get("error")
+        metadata = response_data.get("metadata")
+        metadata_error = metadata.get("error") if isinstance(metadata, dict) else None
+        choice = cls._first_choice(response_data)
+        choice_error = choice.get("error") if choice else None
+        if choice.get("finish_reason") == "error":
+            error = choice_error or explicit_error or metadata_error
+            return cls._sanitize_provider_error(error, "finish_reason_error")
+        if explicit_error is not None or metadata_error is not None or choice_error is not None:
+            return cls._sanitize_provider_error(
+                explicit_error or metadata_error or choice_error, "provider_error_payload"
+            )
+        choices = response_data.get("choices")
+        if not isinstance(choices, list) or not choices or not isinstance(choices[0], dict):
+            return {"code": None, "category": "malformed_choices"}
+        return None
+
+    @staticmethod
+    def _sanitize_provider_error(error: Any, fallback_category: str) -> dict[str, str | None]:
+        if not isinstance(error, dict):
+            return {"code": None, "category": fallback_category}
+        code = error.get("code") or error.get("type")
+        category = error.get("category") or error.get("type") or fallback_category
+        return {
+            "code": OpenRouterProvider._safe_error_identifier(code),
+            "category": OpenRouterProvider._safe_error_identifier(category) or fallback_category,
+        }
+
+    @staticmethod
+    def _safe_error_identifier(value: Any) -> str | None:
+        if not isinstance(value, str):
+            return None
+        normalized = value.strip().lower()
+        if not normalized or len(normalized) > 80:
+            return None
+        return normalized if re.fullmatch(r"[a-z0-9_.-]+", normalized) else None
+
+    @staticmethod
+    def _normal_generation_finish(finish_reason: Any) -> bool:
+        return finish_reason in (None, "stop", "length")
+
+    @staticmethod
+    def _incomplete_json_document(content: str) -> bool:
+        """Recognize an unfinished object/array without preserving its content."""
+        stack: list[str] = []
+        in_string = False
+        escaped = False
+        for character in content:
+            if in_string:
+                if escaped:
+                    escaped = False
+                elif character == "\\":
+                    escaped = True
+                elif character == '"':
+                    in_string = False
+            elif character == '"':
+                in_string = True
+            elif character in "{[":
+                stack.append(character)
+            elif character in "}]" and stack:
+                expected = "{" if character == "}" else "["
+                if stack[-1] != expected:
+                    return False
+                stack.pop()
+        return in_string or bool(stack)
 
     @staticmethod
     def _normalize_json_content(content: str) -> str:

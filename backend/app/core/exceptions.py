@@ -7,6 +7,24 @@ class ApplicationError(Exception):
     def response_headers(self) -> dict[str, str]:
         return {}
 
+    @property
+    def public_details(self) -> dict[str, object]:
+        return {}
+
+
+class MustIncludeProvenanceError(ApplicationError):
+    code = "MUST_INCLUDE_NOT_IN_RAW_RESPONSE"
+    public_message = "Each required point must appear in what you want to say."
+    status_code = 422
+
+    def __init__(self, missing_items: list[str]) -> None:
+        super().__init__()
+        self.missing_items = missing_items
+
+    @property
+    def public_details(self) -> dict[str, object]:
+        return {"missing_items": self.missing_items}
+
 
 class ConfigurationError(ApplicationError):
     code = "CONFIGURATION_ERROR"
