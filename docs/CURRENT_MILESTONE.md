@@ -1,5 +1,129 @@
 # Current Milestone
 
+## M9.9.1 — Raw language quality evaluation
+
+Status: 12/12 live Direct Rewrite requests completed; paired blinded review and answer key prepared.
+
+The updated runner captured all 12 raw structured drafts before validation. All input/settings match M9.9 EditPlan records and were reused. Direct Rewrite had 1/12 accepted, 11/12 rejected by existing validation. No prompts, validators, production routing, or frontend were changed. See docs/M9_9_1_BLINDED_REVIEW.md, docs/M9_9_1_ANSWER_KEY.md, and evaluation/m99-direct-raw-results.json. Rejection labels and evidence are provisional where semantic review is required. Do not select an architecture before owner review.
+
+## M9.9 — Natural language rewrite experiment
+
+Status: implementation and 24 live calls complete; human A/B preference review blocked by missing rejected candidate capture in the initial run. EditPlan accepted 12/12; experimental direct rewriting accepted 0/12 under reused validation. This does not establish language superiority. See docs/M9_9_REWRITE_EXPERIMENT.md and evaluation/direct-rewrite-ab-results.json for actual outputs, rejection reasons, costs, validation limitations and migration guidance. Production engine remains selected. The runner now captures rejected synthetic candidates for a future budgeted run. Full backend verification passed, 434 tests.
+
+## M9.7 — Architecture review and prototype recovery
+
+Status: seven-case live acceptance run successful; broader reliability and browser smoke verification pending.
+
+### Diagnosis and bounded recovery
+
+The configured runtime used OpenRouter, google/gemini-2.5-flash-lite, and
+edit_rewrite. Two initial live requests returned valid EditPlans but failed
+semantic validation with edit_unsupported_cause and
+edit_plan_mixed_span_requires_replace. The historical manual 502 has no
+captured diagnostics and cannot be attributed retrospectively.
+An intermediate seven-case run additionally exposed edit_replace_refusal_weakened,
+edit_unsupported_fact for a faithful Thai inability paraphrase, and
+edit_plan_unexpected_replacement_text for unused conservative KEEP text.
+
+The edit flow previously inherited a long system prompt asking for draft,
+analysis, warnings and readiness fields absent from EditPlan. Its user prompt
+also marked hostile spans rewrite_not_needed and offered a general KEEP escape.
+The recovery supplies an EditPlan-specific system prompt, explicit source-derived
+sanitization metadata and minimal-edit instructions. Existing Thai meaning
+equivalence now recognizes ทำไม่ทัน and ทำเพิ่มไม่ทัน alongside formal
+inability wording. Forced KEEP/DELETE normalization clears both unused
+replacement fields. Semantic rejection of changed refusal or invented cause
+remains enforced. No additional model call or retry was introduced.
+
+### Architecture decision
+
+A targeted EditPlan repair offers the smallest migration risk and retains
+existing intent, number, deadline, actor and hostility checks. This is selected
+with a bounded prompt simplification. B, a broader EditPlan simplification,
+could reduce duplicated rules and maintenance burden but needs measured
+false-rejection coverage before removing checks. C, direct structured rewriting,
+could improve Thai/English fluency and reduce span-copy tokens, but its
+intent, hostility and unsupported-addition reliability is unmeasured here.
+It would require a new evaluation baseline, migration and rollback approval.
+No evidence justifies a fourth architecture.
+
+Current weaknesses include lexical English restrictions, bounded Thai meaning
+patterns, missed hostility outside recognized patterns, punctuation-based
+segmentation, duplicate source spans in model output, and a long user prompt.
+These limit naturalness and can reject valid paraphrases. Essential deterministic
+checks also cannot prove complete semantic fidelity. Direct rewriting would
+reduce implementation complexity but move more preservation responsibility to
+the model. Neither approach establishes deployment readiness by itself.
+
+### Actual verification
+
+The final acceptance run exercised POST /generate through FastAPI ASGI transport
+with the real configured OpenRouter provider and no mocked model responses.
+Balanced delivery was used throughout, with Thai or English selected explicitly.
+All seven returned HTTP 200 with one provider call each.
+
+| Case | Channel | Observed preservation | Seconds | Provider cost USD |
+| --- | --- | --- | --- | --- |
+| Thai workload refusal | Chat | Unfinished work, tomorrow, actor and explicit refusal retained; hostile opener removed | 2.01 | 0.00019670 |
+| Thai revision complaint | Email | 8 rounds, unresolved work and inability today retained; profanity removed | 1.64 | 0.00011639 |
+| Thai working-hours boundary | Chat | Original condition and refusal retained | 1.60 | 0.00016790 |
+| Thai payment condition | Email | Delivered work, unpaid 15000 and payment condition retained | 1.51 | 0.00017370 |
+| English workload refusal | Chat | Both substantive statements and tonight retained; opener deleted | 1.78 | 0.00015339 |
+| Unseen Thai file/payment condition | Chat | Actor, file refusal, 2500 and payment condition retained; profanity removed | 1.51 | 0.00018750 |
+| Unseen English report/revision refusal | Email | Report deadline tomorrow and refusal retained; profanity deleted | 1.68 | 0.00015419 |
+
+Human inspection of these synthetic outputs found no invented promises,
+apologies, agreements or commitments. Thai transformed outputs were understandable
+and professional. Clean KEEP outputs retained their original conversational style.
+Email subjects were present and Chat subjects null. The existing stale-result
+component regression passed. A browser-level live clipboard check was not run.
+
+The final run consumed 10238 tokens, cost USD 0.00114977, and averaged 1.68 seconds.
+The complete session used 16 live requests and cost USD 0.00335839, including
+diagnosis and unsuccessful intermediate requests. Sanitized usage and rejection
+metadata are recorded in evaluation/m97-recovery-results.json.
+429 backend tests and 10 frontend tests passed. TypeScript checking, production
+build and git diff --check passed. The backend retains one Starlette deprecation
+warning. No deployment was performed. Next verification should exercise the
+running browser and repeat the synthetic acceptance suite across multiple runs.
+
+
+## M9.6.2A — Preservation verification
+
+Status: verified offline.
+
+Mocked EditPlans exercise successful Thai mixed-hostility replacements and English opener deletion through generation, normalization, validation, and response assembly. Regression controls reject changed or missing numbers, changed deadlines and actors, missing refusals, unsupported commitments or apologies, retained hostility, and hostile KEEP operations. Each case verifies one provider call. Live provider verification remains pending.
+
+## M9.6.2 — Transformation engine repair
+
+Status: implemented; offline verification complete.
+
+Expanded shared hostility detection, enforced sanitization during normalization and final assembly, cleared prior drafts on submission, and changed the Thai-first form default language to Thai. Offline regressions cover the reported examples and stale results. Live provider verification remains pending.
+
+## M9.5 — Satirical Workplace UI/UX Redesign
+
+Status: implemented; local verification complete, browser smoke check pending.
+
+Reworked the frontend into a Thai-first, single-page workplace utility with a
+minimal `diplomat.` identity, compact hero, six synthetic scenario chips, and
+accessible segmented Chat/Email and Soft/Balanced/Firm controls. Examples fill
+the existing received-message and raw-response fields without generating; when
+the form has user edits, an explicit confirmation is required before an
+example replaces the message or scenario values.
+Advanced scenario, recipient, language, desired outcome, must-include, and
+must-not-say settings remain available and collapsed by default. The focused
+result keeps the channel-appropriate draft, copy action, review reminder, and
+user-facing warnings, with preservation details tucked away; internal
+readiness diagnostics are no longer shown. Provider errors now use concise
+Thai guidance, input is retained on failure, and the footer reflects external
+AI processing and cautions against confidential content. The API payload,
+frontend/backend integration, validations, and delivery-style enum values are
+unchanged. Frontend unit tests, TypeScript type checking, production build, and
+`git diff --check` pass. Browser-based visual/responsive verification is pending.
+
+M9.4.2E live verification remains pending. Thai style optimization is deferred.
+Next milestone: M9.6 Prototype Smoke Test.
+
 ## M9.4.2E — Server-authoritative Thai style rewrite activation
 
 Status: implemented and verified locally without live providers.

@@ -40,9 +40,10 @@ export type GenerateResponse = {
 };
 
 function publicErrorMessage(status: number): string {
-  if (status === 429) return "The message service is temporarily rate limited. Please try again.";
-  if (status === 422) return "Check the message details and try again.";
-  return "We couldn’t generate your draft. Please try again.";
+  if (status === 429) return "มีคนใช้งานพร้อมกันเยอะ ลองอีกครั้งในอีกสักครู่นะ";
+  if (status === 422) return "ตรวจสอบข้อความและการตั้งค่า แล้วลองอีกครั้งนะ";
+  if (status >= 500) return "วันนี้แม้แต่ AI ก็รับมือกับงานไม่ไหว ลองอีกครั้งนะ";
+  return "ส่งคำขอไม่สำเร็จ ตรวจสอบข้อมูลแล้วลองอีกครั้งนะ";
 }
 
 export class GenerateApiError extends Error {

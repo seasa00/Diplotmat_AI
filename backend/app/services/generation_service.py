@@ -144,7 +144,7 @@ class GenerationService:
         source_plan = self._edit_plan_validator.source_plan(request.raw_response)
         try:
             plan = await self._provider.generate_structured(
-                system_prompt=self._prompt_builder.build_system_prompt(),
+                system_prompt=self._prompt_builder.build_edit_rewrite_system_prompt(),
                 user_prompt=self._prompt_builder.build_edit_rewrite_prompt(
                     request, source_plan
                 ),

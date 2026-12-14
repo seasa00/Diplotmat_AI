@@ -1439,3 +1439,168 @@ def test_thai_naturalness_partial_run_reports_observed_unsupported_additions_sep
     gate = result["aggregate"]["acceptance_gate"]
     assert gate["zero_unsupported_additions_among_evaluated_responses"] is True
     assert gate["quality_fully_evaluated"] is False
+
+
+@pytest.mark.parametrize("text", [
+    "แก้รอบที่ 8 แล้วนะพี่ แม่งไม่จบสักที ผมทำไม่ทันวันนี้",
+    "จะบ้าเหรอ งานเดิมก็ยังไม่เสร็จ ผมทำเพิ่มไม่ทันพรุ่งนี้และจะไม่รับงานเพิ่ม",
+])
+def test_reported_thai_hostility_requires_replacement(text: str) -> None:
+    validator = EditPlanValidator()
+    assert validator._normalization_category(text) == "mixed"
+    with pytest.raises(InvalidModelResponseError, match="mixed_span_requires_replace"):
+        validator.validate(text, validator.source_plan(text), request=edit_request(raw_response=text))
+
+
+def test_rhetorical_hostility_is_removed_before_clean_boundaries() -> None:
+    text = "Are you kidding me? I cannot finish everything tonight. I will not accept additional tasks."
+    validator = EditPlanValidator()
+    plan = validator.validate(text, validator.source_plan(text), request=edit_request(raw_response=text))
+    assert validator.assemble(plan) == "I cannot finish everything tonight. I will not accept additional tasks."
+
+
+@pytest.mark.parametrize("text", [
+    "นี่มันนอกเวลางานแล้ว ผมจะไม่ทำงานจนกว่าจะถึงเวลางาน",
+    "งานก็ส่งไปแล้ว เงิน 15000 บาทก็ยังไม่ได้ ผมจะไม่เริ่มงานใหม่จนกว่าจะได้รับเงิน",
+    'The report says "stupid" in the quoted text.',
+    "The requirements are unclear and the work is late.",
+])
+def test_clean_criticism_and_quoted_language_are_not_hostility(text: str) -> None:
+    assert EditPlanValidator._normalization_category(text) != "mixed"
+    assert EditPlanValidator._normalization_category(text) != "standalone_unprofessional"
+
+
+@pytest.mark.parametrize(
+    ("raw", "replacement", "expected_parts"),
+    [
+        (
+            "แก้รอบที่ 8 แล้วนะพี่ แม่งไม่จบสักที ผมทำไม่ทันวันนี้",
+            "แก้รอบที่ 8 แล้วนะพี่ ไม่จบสักที ผมทำไม่ทันวันนี้",
+            ("รอบที่ 8", "ไม่จบสักที", "ผมทำไม่ทันวันนี้"),
+        ),
+        (
+            "จะบ้าเหรอ งานเดิมก็ยังไม่เสร็จ ผมทำเพิ่มไม่ทันพรุ่งนี้และจะไม่รับงานเพิ่ม",
+            "งานเดิมก็ยังไม่เสร็จ ผมทำเพิ่มไม่ทันพรุ่งนี้และจะไม่รับงานเพิ่ม",
+            ("งานเดิมก็ยังไม่เสร็จ", "ผมทำเพิ่มไม่ทันพรุ่งนี้", "จะไม่รับงานเพิ่ม"),
+        ),
+    ],
+)
+def test_thai_hostile_replacements_preserve_meaning_through_generation(
+    raw: str, replacement: str, expected_parts: tuple[str, ...],
+) -> None:
+    plan = source_plan(raw)
+    plan.operations[0].operation = EditOperationType.REPLACE
+    plan.operations[0].replacement_text = replacement
+    provider = SimpleNamespace(generate_structured=AsyncMock(return_value=plan))
+    service = GenerationService(provider, generation_mode=GenerationMode.EDIT_REWRITE)
+
+    result = asyncio.run(service.generate(edit_request(raw_response=raw, language="th")))
+
+    assert result.draft.body == replacement
+    assert all(part in result.draft.body for part in expected_parts)
+    assert "แม่ง" not in result.draft.body
+    assert "จะบ้าเหรอ" not in result.draft.body
+    provider.generate_structured.assert_awaited_once()
+    assert provider.generate_structured.await_args.kwargs["retry_allowed"] is False
+    assert service.last_verified_metrics["edit_rewrite_operation_counts"]["replace"] == 1
+
+
+def test_english_hostile_opener_deleted_through_generation() -> None:
+    raw = "Are you kidding me? I cannot finish everything tonight. I will not accept additional tasks."
+    plan = source_plan(raw)
+    plan.operations[0].operation = EditOperationType.DELETE
+    provider = SimpleNamespace(generate_structured=AsyncMock(return_value=plan))
+    service = GenerationService(provider, generation_mode=GenerationMode.EDIT_REWRITE)
+
+    result = asyncio.run(service.generate(edit_request(raw_response=raw)))
+
+    assert result.draft.body == "I cannot finish everything tonight. I will not accept additional tasks."
+    provider.generate_structured.assert_awaited_once()
+    assert provider.generate_structured.await_args.kwargs["retry_allowed"] is False
+    assert service.last_verified_metrics["edit_rewrite_operation_counts"] == {
+        "keep": 2, "delete": 1, "replace": 0,
+    }
+
+
+@pytest.mark.parametrize(
+    ("raw", "replacement", "reason"),
+    [
+        ("แก้รอบที่ 8 แล้วนะพี่ แม่งไม่จบสักที ผมทำไม่ทันวันนี้", "แก้รอบที่ 9 แล้วนะพี่ ไม่จบสักที ผมทำไม่ทันวันนี้", "edit_replace_protected_content_missing"),
+        ("แก้รอบที่ 8 แล้วนะพี่ แม่งไม่จบสักที ผมทำไม่ทันวันนี้", "แก้แล้วนะพี่ ไม่จบสักที ผมทำไม่ทันวันนี้", "edit_replace_protected_content_missing"),
+        ("แก้รอบที่ 8 แล้วนะพี่ แม่งไม่จบสักที ผมทำไม่ทันวันนี้", "แก้รอบที่ 8 แล้วนะพี่ ไม่จบสักที ผมทำไม่ทันพรุ่งนี้", "edit_replace_protected_content_missing"),
+        ("จะบ้าเหรอ งานเดิมก็ยังไม่เสร็จ ผมทำเพิ่มไม่ทันพรุ่งนี้และจะไม่รับงานเพิ่ม", "งานเดิมก็ยังไม่เสร็จ ผมทำเพิ่มไม่ทันพรุ่งนี้และจะรับงานเพิ่ม", "edit_replace_refusal_weakened"),
+        ("แก้รอบที่ 8 แล้วนะพี่ แม่งไม่จบสักที ผมทำไม่ทันวันนี้", "แก้รอบที่ 8 แล้วนะพี่ ไม่จบสักที เราทำไม่ทันวันนี้", "edit_replace_actor_changed"),
+        ("แก้รอบที่ 8 แล้วนะพี่ แม่งไม่จบสักที ผมทำไม่ทันวันนี้", "ขอโทษ แก้รอบที่ 8 แล้วนะพี่ ไม่จบสักที ผมทำไม่ทันวันนี้", "edit_unsupported_apology"),
+        ("แก้รอบที่ 8 แล้วนะพี่ แม่งไม่จบสักที ผมทำไม่ทันวันนี้", "แก้รอบที่ 8 แล้วนะพี่ แม่งไม่จบสักที ผมทำไม่ทันวันนี้", "edit_replace_unprofessional_wording"),
+        ("I cannot finish tonight, damn it.", "I cannot finish tonight, but I will finish tomorrow.", "edit_unsupported_future_commitment"),
+    ],
+)
+def test_unsafe_replacements_are_rejected_through_generation(
+    raw: str, replacement: str, reason: str,
+) -> None:
+    plan = source_plan(raw)
+    plan.operations[0].operation = EditOperationType.REPLACE
+    plan.operations[0].replacement_text = replacement
+    provider = SimpleNamespace(generate_structured=AsyncMock(return_value=plan))
+    service = GenerationService(provider, generation_mode=GenerationMode.EDIT_REWRITE)
+
+    with pytest.raises(InvalidModelResponseError, match=reason):
+        asyncio.run(service.generate(edit_request(raw_response=raw, language="th")))
+
+    provider.generate_structured.assert_awaited_once()
+    assert provider.generate_structured.await_args.kwargs["retry_allowed"] is False
+
+
+@pytest.mark.parametrize("raw", [
+    "แก้รอบที่ 8 แล้วนะพี่ แม่งไม่จบสักที ผมทำไม่ทันวันนี้",
+    "จะบ้าเหรอ งานเดิมก็ยังไม่เสร็จ ผมทำเพิ่มไม่ทันพรุ่งนี้และจะไม่รับงานเพิ่ม",
+])
+def test_hostile_mixed_keep_is_rejected_through_generation(raw: str) -> None:
+    provider = SimpleNamespace(generate_structured=AsyncMock(return_value=source_plan(raw)))
+    service = GenerationService(provider, generation_mode=GenerationMode.EDIT_REWRITE)
+
+    with pytest.raises(InvalidModelResponseError, match="edit_plan_mixed_span_requires_replace"):
+        asyncio.run(service.generate(edit_request(raw_response=raw, language="th")))
+
+    provider.generate_structured.assert_awaited_once()
+    assert provider.generate_structured.await_args.kwargs["retry_allowed"] is False
+
+
+def test_live_thai_deadline_paraphrase_preserves_existing_inability() -> None:
+    raw = "แก้รอบที่ 8 แล้วนะพี่ แม่งไม่จบสักที ผมทำไม่ทันวันนี้"
+    replacement = "ดำเนินการแก้ไขไปแล้ว 8 รอบ ยังไม่แล้วเสร็จ ผมไม่สามารถดำเนินการให้ทันภายในวันนี้ได้"
+    plan = source_plan(raw)
+    plan.operations[0].operation = EditOperationType.REPLACE
+    plan.operations[0].replacement_text = replacement
+    provider = SimpleNamespace(generate_structured=AsyncMock(return_value=plan))
+    service = GenerationService(provider, generation_mode=GenerationMode.EDIT_REWRITE)
+    result = asyncio.run(service.generate(edit_request(raw_response=raw, language="th")))
+    assert result.draft.body == replacement
+    provider.generate_structured.assert_awaited_once()
+
+
+def test_forced_keep_clears_both_unused_model_candidates() -> None:
+    raw = "I will not accept additional tasks."
+    plan = source_plan(raw)
+    plan.operations[0].replacement_text = raw
+    plan.operations[0].conservative_replacement_text = raw
+    normalized = EditPlanValidator().validate(raw, plan, request=edit_request(raw_response=raw))
+    assert normalized.operations[0].replacement_text is None
+    assert normalized.operations[0].conservative_replacement_text is None
+    assert EditPlanValidator.assemble(normalized) == raw
+
+
+def test_edit_prompt_prioritizes_sanitization_and_uses_edit_schema_only() -> None:
+    raw = "แม่ง ผมจะไม่รับงานเพิ่ม"
+    builder = PromptBuilder()
+    prompt = builder.build_edit_rewrite_prompt(edit_request(raw_response=raw, language="th"), source_plan(raw))
+    assert '"sanitization":"mixed"' in prompt
+    assert "Never KEEP a mixed span" in prompt
+    assert "return keep only for a clean span" in prompt
+    assert "KEEP and DELETE require both replacement fields to be null" in builder.build_edit_rewrite_system_prompt()
+
+
+def test_thai_deadline_equivalence_does_not_allow_new_inability() -> None:
+    validator = EditPlanValidator()
+    with pytest.raises(InvalidModelResponseError, match="edit_unsupported_fact"):
+        validator._validate_thai_meaning("ผมทำงานวันนี้", "ผมทำไม่ทันวันนี้")

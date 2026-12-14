@@ -46,6 +46,21 @@ _COMPLAINT = re.compile(
 )
 _ATTACK = re.compile(r"\b(?:idiot|stupid|incompetent|useless)\b|โง่|ไร้ความสามารถ", re.I)
 _EMOTION = re.compile(r"\b(?:damn|fuck|shit|hell)\b|เว้ย|โว้ย|เหี้ย", re.I)
+_HOSTILITY = re.compile(
+    r"\b(?:are\s+you\s+(?:kidding|joking)\s+me|what\s+the\s+hell|"
+    r"shut\s+up|bullshit|damn|fuck(?:ing|er)?|shit|hell|idiot|stupid|incompetent|useless)\b|"
+    r"แม่\s*ง|จะ\s*บ้า\s*(?:เหรอ|หรือ|หรอ)|บ้า\s*(?:ไปแล้ว|หรือไง)|"
+    r"เว้ย|โว้ย|เหี้ย|โง่|ไร้ความสามารถ",
+    re.I,
+)
+_QUOTED_HOSTILITY = re.compile(r'"[^"\n]*"|“[^”\n]*”')
+
+
+def _has_hostility(text: str) -> bool:
+    unquoted = _QUOTED_HOSTILITY.sub("", unicodedata.normalize("NFC", text))
+    return bool(_HOSTILITY.search(unquoted) or _THREAT.search(unquoted) or _SARCASM.search(unquoted))
+
+
 _NEGATION = re.compile(r"\b(?:not|never|no|won't|cannot|can't|refuse)\b|ไม่|ห้าม", re.I)
 _FUTURE = re.compile(r"\b(?:I|we)\s+(?:will|shall)\s+(?!not\b)|\b(?:I'll|we'll)\b|(?:ฉัน|เรา)\s*จะ(?!ไม่)", re.I)
 _APOLOGY = re.compile(r"\b(?:sorry|apolog(?:y|ize|ise))\b|ขอโทษ|ขออภัย", re.I)
@@ -84,7 +99,7 @@ _THAI_MEANINGS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("mistake", re.compile(r"ผิด(?:พลาด)?|ข้อผิดพลาด")),
     ("late", re.compile(r"ล่าช้า|ช้าเกิน")),
     ("unpaid", re.compile(r"ค้าง(?:ชำระ)?|ยังไม่ได้(?:รับ)?ชำระ|ยังไม่ชำระ")),
-    ("impossible_deadline", re.compile(r"เป็นไปไม่ได้|ไม่สามารถ[^.!?\n]{0,80}(?:ทัน|ตามกำหนด)")),
+    ("impossible_deadline", re.compile(r"เป็นไปไม่ได้|ทำ(?:เพิ่ม)?ไม่ทัน|ไม่สามารถ[^.!?\n]{0,80}(?:ทัน|ตามกำหนด)")),
 )
 _THAI_ACTIONS: tuple[tuple[str, re.Pattern[str]], ...] = (
     ("confirm", re.compile(r"ยืนยัน")),
@@ -387,6 +402,7 @@ class EditPlanValidator:
             if category == "standalone_unprofessional":
                 operation.operation = EditOperationType.DELETE
                 operation.replacement_text = None
+                operation.conservative_replacement_text = None
             elif category == "clean_substantive" and not (
                 request is not None
                 and request.language.value == "th"
@@ -395,6 +411,7 @@ class EditPlanValidator:
             ):
                 operation.operation = EditOperationType.KEEP
                 operation.replacement_text = None
+                operation.conservative_replacement_text = None
             elif category == "mixed" and operation.operation is not EditOperationType.REPLACE:
                 self._record_failure(
                     span_id=span.id, span_classification=self.classify_span(span.text),
@@ -410,7 +427,7 @@ class EditPlanValidator:
 
     @staticmethod
     def _normalization_category(text: str) -> str:
-        has_unprofessional = bool(_ATTACK.search(text) or _EMOTION.search(text))
+        has_unprofessional = _has_hostility(text)
         substantive = any(pattern.search(text) for pattern in (
             _REFUSAL, _REQUEST, _CONDITION, _TIMING, _COMPLAINT, _NUMBER,
             _DATE_TIME, _IDENTIFIER, _QUOTED,
@@ -418,7 +435,8 @@ class EditPlanValidator:
         if has_unprofessional and substantive:
             return "mixed"
         if has_unprofessional:
-            return "standalone_unprofessional"
+            remainder = _HOSTILITY.sub("", text).strip(" \t\r\n.,!?ๆ")
+            return "mixed" if re.search(r"งาน|ทำ|รับ|เสร็จ|finish|work|task", remainder, re.I) else "standalone_unprofessional"
         if substantive:
             return "clean_substantive"
         return "unknown"
@@ -426,7 +444,7 @@ class EditPlanValidator:
     @staticmethod
     def classify_span(text: str) -> str:
         """Conservative deterministic category; mixed substantive spans stay protected."""
-        has_attack, has_emotion = bool(_ATTACK.search(text)), bool(_EMOTION.search(text))
+        has_attack, has_emotion = bool(_ATTACK.search(text)), _has_hostility(text)
         substantive = any(pattern.search(text) for pattern in (
             _REFUSAL, _REQUEST, _CONDITION, _TIMING, _COMPLAINT, _NUMBER,
             _DATE_TIME, _IDENTIFIER, _QUOTED,
@@ -459,7 +477,7 @@ class EditPlanValidator:
 
     def _validate_replacement(self, request: GenerateRequest, source: str, replacement: str, classification: str) -> None:
         replacement_normalized = self._normalize(replacement)
-        if _ATTACK.search(replacement) or _EMOTION.search(replacement):
+        if _has_hostility(replacement):
             self._reject("edit_replace_unprofessional_wording", "unprofessional_wording")
         if _THREAT.search(replacement) or _SARCASM.search(replacement):
             self._reject("edit_replace_unprofessional_wording", "unprofessional_wording")
@@ -502,6 +520,8 @@ class EditPlanValidator:
 
     def _validate_assembled_body(self, request: GenerateRequest, body: str) -> None:
         normalized = self._normalize(body)
+        if _has_hostility(body):
+            self._reject("edit_residual_hostility", "unprofessional_wording")
         for item in request.must_include:
             if self._normalize(item) not in normalized:
                 self._reject("edit_must_include_missing", "must_include")
