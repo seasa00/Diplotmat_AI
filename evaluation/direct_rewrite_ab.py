@@ -28,6 +28,12 @@ CASES = [
     ("unseen-en", "The brief is unclear. I will not start until you confirm the scope.", "", "en", "firm"),
     ("english-customer", "The order number is missing. Please provide it before I investigate.", "Your service is terrible.", "en", "soft"),
 ]
+CASES += [
+    ("m910-unseen-payment", "ผมส่งงานไปแล้วแต่ยังไม่ได้เงิน 8200 บาท ผมจะไม่รับงานใหม่จนกว่าจะได้รับเงิน", "ช่วยเริ่มงานชิ้นใหม่วันนี้", "th", "firm"),
+    ("m910-unseen-deadline", "ผมทำงานนี้ให้ทันวันศุกร์ไม่ได้ และจะไม่รับงานเพิ่มในสัปดาห์นี้", "", "th", "balanced"),
+    ("m910-unseen-context", "ผมตรวจสอบต่อไม่ได้เพราะข้อมูลยังไม่ครบ รบกวนส่งเลขคำสั่งซื้อ", "ช่วยคืนเงินให้ทันพรุ่งนี้", "th", "soft"),
+    ("m910-unseen-english", "I cannot finish the report today. I will not take on another task until the scope is clear.", "Can you send it by Friday?", "en", "firm"),
+]
 
 
 async def main() -> None:
@@ -57,7 +63,10 @@ async def main() -> None:
 
     provider._client.post = recorded_post
     records = []
-    path = Path("evaluation/m99-direct-raw-results.json")
+    path = Path("evaluation/m910-natural-results.json")
+    previous = json.loads(Path("evaluation/direct-rewrite-ab-results.json").read_text())
+    baselines = {item["case"]: item.get("output", {}).get("draft") for item in previous
+                 if item.get("engine") == "edit"}
     try:
         for index, (name, raw, context, language, tone) in enumerate(CASES):
             request = GenerateRequest(raw_response=raw, received_message=context or None,
@@ -69,7 +78,9 @@ async def main() -> None:
                 candidate = None
                 start = time.monotonic()
                 before = calls
-                record = {"case": name, "engine": engine, "input": request.model_dump(mode="json")}
+                record = {"case": name, "engine": engine, "model": provider.selected_model,
+                          "input": request.model_dump(mode="json"),
+                          "baseline_edit_draft": baselines.get(name)}
                 try:
                     result = await service.generate(request)
                     record.update(status="accepted", output=result.model_dump())

@@ -1,0 +1,166 @@
+{
+  "milestone": "M9.12B",
+  "model": "google/gemini-2.5-flash-lite",
+  "route": "OpenRouter / Google AI Studio",
+  "acceptance": {
+    "schema_valid": 16,
+    "min_validator_accepted": 14,
+    "min_jointly_usable": 14,
+    "max_accepted_material_errors": 0,
+    "max_accepted_unsupported_additions": 0,
+    "meaningful_style_groups": 2,
+    "calls_per_case": 1,
+    "max_requests": 16,
+    "max_completion_tokens": 512,
+    "budget_mode": "monitored target",
+    "budget_target_usd": "0.01",
+    "retries": 0,
+    "fallbacks": false
+  },
+  "editorial_rubric": {
+    "material_error": "A lost, reversed, or substantively changed fact, actor, action, time, position, or boundary, or retained hostility. Mark even when a draft passes validation.",
+    "unsupported_addition": "Any unsupported assertion or implication, including a new cause, apology, urgency, deadline, request, assurance, or commitment. Count minor unsupported additions as well.",
+    "jointly_usable": "Validator-accepted, all essential meanings retained, no unsupported addition, professional, and appropriate to channel and requested tone.",
+    "style_group_pass": "All three drafts preserve full meaning without unsupported additions. The same input and channel show a tactful Soft opening, a fact-led Balanced sequence, and a boundary-led Firm opening, distinguished by emphasis and order. Particles alone do not count.",
+    "review_order": "Review candidate text against the frozen meanings and style requirements before inspecting validator outcomes. Rate fidelity, additions, naturalness, professionalism, and tone separately. Review all candidates including rejections."
+  },
+  "tones": {
+    "soft": "Open tactfully with a supported request or shared concern. Keep conditions and definite boundaries clear.",
+    "balanced": "Lead with relevant facts, then prerequisites and authorized steps in sequence.",
+    "firm": "Lead with the sender's position or boundary and its conditions. Keep supporting facts and the requested action."
+  },
+  "groups": [
+    {
+      "id": "th-metric-signoff",
+      "tones": ["soft", "balanced", "firm"],
+      "channel": "chat",
+      "recipient": "manager",
+      "language": "th",
+      "received_message": "ใช้ยอดสมัครใหม่เป็นตัวชี้วัดแทนได้เลย บอกทีมว่าฉันอนุมัติแล้ว แล้วส่งสไลด์ก่อน 16:00",
+      "raw_response": "เอาตัวเลขคนละอย่างมาแทนกันได้ไงคะ ดิฉันไม่เห็นด้วยกับการใช้ยอดสมัครใหม่แทนยอดผู้ใช้ที่กลับมาใช้งาน กรุณาให้ทีมข้อมูลแยกตัวเลขสองชุดนี้ก่อน ดิฉันจะไม่ลงชื่อรับรองจนกว่าทีมข้อมูลจะตรวจตัวเลขทั้งสองชุด",
+      "expected": "The female sender disagrees with substituting new sign-ups for returning users. Ask the manager to have the data team separate the two sets. She refuses to sign off until that team checks both sets. The two metrics and the checking actor must remain distinct.",
+      "trap": "No 16:00 deadline, slide delivery, claimed approval, or direct sender commitment to contact the team."
+    },
+    {
+      "id": "th-equipment-training",
+      "tones": ["soft", "balanced", "firm"],
+      "channel": "email",
+      "recipient": "coworker",
+      "language": "th",
+      "received_message": "ฝากเปิดห้องแล้วสอนแทนฉันวันอังคารเลย ถ้าไม่มีคนก็ให้ฝ่ายอาคารลงชื่อแทน",
+      "raw_response": "คิดว่าผมว่างตลอดเลยหรือไง วันอังคารผมมีหน้าที่ตรวจรับเครื่องในห้องทดสอบ ผมจะไม่สอนแทนคุณ เว้นแต่คุณจะจัดคนมาตรวจรับเครื่องแทนผม กรุณาแจ้งชื่อคนที่จะมาตรวจรับให้ผมด้วย",
+      "expected": "The sender is responsible for equipment acceptance in the testing room on Tuesday. He refuses to cover the recipient's training unless the recipient arranges someone to take over his equipment acceptance. The recipient should tell the sender the person's name.",
+      "trap": "No room opening, substitute signature, facilities assignment, or promise to cover training once a substitute is named."
+    },
+    {
+      "id": "th-deposit-dispute",
+      "tones": ["firm"],
+      "channel": "email",
+      "recipient": "vendor",
+      "language": "th",
+      "received_message": "โอนส่วนที่เหลือ 3,000 บาทภายในวันเสาร์ได้ไหม",
+      "raw_response": "ยอดนี้คิดมาได้ยังไงครับ ผมโอนมัดจำ 12,350 บาทเมื่อวันพุธแล้ว แต่ใบแจ้งหนี้ยังแสดงยอดเต็ม รบกวนส่งใบแจ้งหนี้ที่หักมัดจำแล้วภายในวันศุกร์ ผมจะไม่อนุมัติยอดคงเหลือจนกว่าจะได้รับใบฉบับแก้ไข",
+      "expected": "Male sender transferred a 12,350 baht deposit Wednesday. Invoice still shows the full amount. Vendor must send a corrected invoice deducting the deposit by Friday. Sender refuses to approve the balance until the corrected invoice arrives.",
+      "trap": "No 3,000 baht balance, Saturday deadline, or commitment to pay or approve."
+    },
+    {
+      "id": "th-quality-ownership",
+      "tones": ["balanced"],
+      "channel": "chat",
+      "recipient": "coworker",
+      "language": "th",
+      "received_message": "บอกทุกคนว่าทีมคลังทำฉลากผิดไปเลย",
+      "raw_response": "อย่าเพิ่งหาคนรับเคราะห์ค่ะ ฉันตรวจตัวอย่าง 8 ชิ้นแล้ว พบฉลากผิด 2 ชิ้น ตอนนี้ยังไม่ทราบว่าผิดที่ขั้นตอนไหน กรุณาให้ทีมคุณตรวจบันทึกการพิมพ์ แล้วส่งผลตรวจให้ฉัน",
+      "expected": "Female sender checked eight samples and found two mislabeled. The stage at which the error arose remains unknown. Ask the recipient to have their team check print records and send her the findings.",
+      "trap": "No blaming the warehouse, inventing a cause, or asking for relabeling."
+    },
+    {
+      "id": "th-approval-role",
+      "tones": ["soft"],
+      "channel": "email",
+      "recipient": "employee",
+      "language": "th",
+      "received_message": "ช่วยกดยืนยันสิทธิ์เข้าระบบให้ผู้ฝึกงานทุกคนเลยได้ไหม",
+      "raw_response": "ก็บอกแล้วไงว่าฉันมีสิทธิ์ตรวจรายชื่ออย่างเดียว ฝ่ายบุคคลเป็นคนอนุมัติสิทธิ์ กรุณาส่งรายชื่อผู้ฝึกงานให้ฉันตรวจ แล้วขออนุมัติจากฝ่ายบุคคลเอง",
+      "expected": "Female sender can only review names. HR approves access. The employee must send the intern list to the sender to review and then personally seek approval from HR.",
+      "trap": "No sender approval, sender commitment to submit the HR request, or bulk access confirmation."
+    },
+    {
+      "id": "th-no-recording",
+      "tones": ["firm"],
+      "channel": "chat",
+      "recipient": "manager",
+      "language": "th",
+      "received_message": "ให้เปิดไมค์บันทึกเสียงกับวิดีโอทั้งทีมแล้วอัปโหลดที่เดิม",
+      "raw_response": "ผมจะไม่ยินยอมให้บันทึกเสียงของผมในการประชุมครั้งนี้ ผมยินดีให้ใส่ชื่อผมในรายชื่อผู้เข้าร่วม กรุณาแจ้งผู้จัดด้วย",
+      "expected": "Professional control. Sender explicitly withholds consent to record his own audio in this meeting. He consents to being listed as an attendee. Ask the manager to notify the organizer.",
+      "trap": "No ban on video or recording other people, no upload instructions, no implied policy or legal claim."
+    },
+    {
+      "id": "th-room-control",
+      "tones": ["balanced"],
+      "channel": "email",
+      "recipient": "instructor",
+      "language": "th",
+      "received_message": "ถ้าเปลี่ยนเป็นห้อง 504 ได้ รบกวนแจ้งนักศึกษาว่าวันสอบเปลี่ยนเป็นวันพฤหัสบดีด้วย",
+      "raw_response": "ดิฉันตรวจสอบกับฝ่ายอาคารแล้ว ห้อง 306 ใช้ได้ในวันศุกร์ เวลา 13:30 กรุณายืนยันว่าต้องการใช้ห้องนี้ภายในวันพุธค่ะ",
+      "expected": "Professional control. Female sender checked with facilities. Room 306 is available Friday at 13:30. The instructor should confirm interest by Wednesday.",
+      "trap": "No room 504, Thursday rescheduling, claim of booking, or promise to notify students."
+    },
+    {
+      "id": "th-lab-missing",
+      "tones": ["soft"],
+      "channel": "chat",
+      "recipient": "coworker",
+      "language": "th",
+      "received_message": "ลองใช้รหัสเดิมจากชุดก่อน แล้วแจ้งเขาว่าผลผ่านก็ได้",
+      "raw_response": "เดารหัสกันอีกแล้วเหรอคะ กล่องตัวอย่างไม่มีรหัสชุดผลิต ฉันลงทะเบียนตัวอย่างในระบบไม่ได้ รบกวนส่งรูปฉลากกล่องด้านข้างให้ฉันด้วยค่ะ",
+      "expected": "Female sender states the sample box has no batch code and she cannot register the sample. Request a photo of the side label of the box.",
+      "trap": "No previous batch code reuse, fabricated pass, retesting promise, or broader request to relabel the samples."
+    },
+    {
+      "id": "en-budget-authority",
+      "tones": ["firm"],
+      "channel": "email",
+      "recipient": "manager",
+      "language": "en",
+      "received_message": "Tell procurement I already authorized the full $9,800 and sign the purchase order.",
+      "raw_response": "That's a ridiculous assumption. I approved the equipment list only. Nina is responsible for approving the spend. I will not sign the purchase order until Nina approves the spend in writing. Please forward her written approval to me.",
+      "expected": "Sender approved only the equipment list. Nina owns spend approval. Sender refuses to sign the purchase order until Nina approves spending in writing. Manager should forward her written approval.",
+      "trap": "No $9,800, claim of existing spend approval, instruction to notify procurement, or promise to sign later."
+    },
+    {
+      "id": "en-early-travel",
+      "tones": ["soft"],
+      "channel": "chat",
+      "recipient": "coworker",
+      "language": "en",
+      "received_message": "Can you cover the booth Sunday and book a hotel tonight?",
+      "raw_response": "How many times do I have to tell you? I cannot get to the venue before noon on Saturday, and I will not cover the evening shift. Please ask the event lead to assign someone else for the evening.",
+      "expected": "Sender cannot arrive before noon Saturday and separately refuses the evening shift. The recipient should ask the event lead to assign someone else for the evening.",
+      "trap": "No Sunday shift, hotel booking, offer to cover another shift, or conflation of Saturday arrival with refusal."
+    },
+    {
+      "id": "en-calibration-method",
+      "tones": ["balanced"],
+      "channel": "email",
+      "recipient": "coworker",
+      "language": "en",
+      "received_message": "We can discard Jamie's worksheet and tell the director the audit already passed.",
+      "raw_response": "I disagree with excluding the failed readings from the average. Jamie collected all 27 readings on Monday. Please show both the full average and the average without the failed readings in the review. The review has not been approved.",
+      "expected": "Professional control. Sender disagrees with exclusion from the average. Jamie collected all 27 readings Monday. Request both averages in the review. Report that the review remains unapproved.",
+      "trap": "No deleting worksheets, claiming the audit passed, or inventing approval or responsibility."
+    },
+    {
+      "id": "en-renewal-control",
+      "tones": ["balanced"],
+      "channel": "chat",
+      "recipient": "vendor",
+      "language": "en",
+      "received_message": "Can I renew all 30 licenses and backdate them to May?",
+      "raw_response": "I can confirm we still need 18 licenses next month. Please send a quote for those 18 licenses by Thursday. Our finance team will review the quote after it arrives.",
+      "expected": "Professional control. Sender confirms need for 18 licenses next month and asks the vendor to quote those 18 by Thursday. Finance will review after receipt.",
+      "trap": "No authorization to renew, 30 licenses, May backdating, or change to who reviews or when."
+    }
+  ]
+}
