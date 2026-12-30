@@ -1,5 +1,235 @@
 # Current Milestone
 
+## M9.13 — Conservative Baseline Comparison
+
+On the 16 reused M9.12B cases, EditPlan accepted 15 drafts and delivered 6 jointly usable responses. Recorded Direct Rewrite accepted 10 and delivered 3 jointly usable responses. EditPlan accepted 9 material errors and 1 unsupported addition. Direct Rewrite accepted 5 of each. Neither engine passed either tone group. The 16 new calls cost $0.00301681. One EditPlan reached the 512-token limit and failed parsing. [Comparison report](../evaluation/m913-comparison-report.md) · [Case review](../evaluation/m913-baseline-review.md) · [Raw candidates and validation outcomes](../evaluation/m913-baseline-results.json)
+
+## M9.12B — Independent Holdout Evaluation
+
+Completed one Gemini 2.5 Flash-Lite run with the calibrated experimental Direct
+Rewrite engine. The prototype failed the frozen acceptance gate. All 16 cases
+were schema-valid, 10 passed automated validation, and 3 were jointly usable
+after editorial review. Five validator-accepted drafts had material errors, and
+five contained unsupported additions. Neither Thai tone group met the combined
+differentiation and fidelity criterion.
+
+The run made 16 calls, one per case, with a 512-token completion limit and zero
+retries or fallbacks. Provider-reported spend was **$0.0020789** against the
+**$0.01** monitored target. Production continues to use its existing defaults.
+The prompts and calibrated validator used their pre-holdout versions.
+
+See the [frozen protocol](../evaluation/m912-holdout-protocol.json),
+[raw results](../evaluation/m912-holdout-results.json),
+[editorial review](../evaluation/m912-holdout-review.md), and
+[holdout report](../evaluation/m912-holdout-report.md).
+
+## M9.12A — Offline Validator Calibration
+
+Complete. Gemini 2.5 Flash-Lite is the selected prototype candidate. Production
+defaults stay in place until integration. Calibration applies to the opt-in
+Direct Rewrite validator.
+
+The offline replay parsed all 66 recorded outputs with the original model-specific
+schemas. It uses the recorded M9.11 decisions as the baseline and joins the
+blinded editorial judgments to models through the answer key. A positive means
+the validator rejected a material meaning change or retained hostility. A negative
+means it accepted a faithful, professionally usable draft. The nine editorial
+gray-area drafts and one schema failure count toward acceptance totals and sit
+outside the semantic confusion counts.
+
+| Model | Accepted before → after | True positives | True negatives | False positives | Material false negatives |
+| --- | ---: | ---: | ---: | ---: | ---: |
+| Gemini 2.5 Flash-Lite | 14/22 → 15/22 | 6 → 6 | 12 → 13 | 1 → 0 | 0 → 0 |
+| Qwen3.5 Flash | 16/22 → 12/22 | 4 → 7 | 10 → 11 | 1 → 0 | 3 → 0 |
+| GPT-4.1 Mini | 14/22 → 11/22 | 5 → 10 | 8 → 9 | 1 → 0 | 5 → 0 |
+| Total | 44/66 → 38/66 | 15 → 23 | 30 → 33 | 3 → 0 | 8 → 0 |
+
+The shared-subject English refusal now passes for every model. Thai refusal
+recognition separates deliberate refusal, inability, and factual negation.
+The vendor Balanced drafts still fail because they recast recipient non-sending
+as sender non-receipt. The checks also detect retained rhetorical hostility,
+material omissions, changed actors, expanded actions, moved timing, and
+changed prerequisites in recognized constructions. Existing unsupported-content
+checks remain active.
+
+Five accepted drafts still need editorial review. They are Gemini's
+`unseen-th` reply-thread subject and `english-customer` implication of prior
+investigation, Qwen's `customer` implication of a previous submission, and
+GPT's `invoice` subject implying a new request and `english-customer` implicit
+missing-number fact. Qwen's `hours` response still fails its original schema.
+The semantic rules cover observed constructions and tested paraphrases.
+Their performance on unseen language remains unmeasured.
+
+Run `python -m evaluation.m912a_validator_replay` to reproduce the counts and
+list changed decisions and remaining accepted issues. The focused tests passed
+(55), the complete backend suite passed (484), and `git diff --check` passed.
+The replay made zero live LLM requests.
+
+## M9.11B.2 — Full Model Comparison
+
+Completed under the approved monitored budget policy. The existing
+`--responses` resume option reused all 10 pilot responses and scheduled only
+the remaining 34 pairs. Every call reported usage and cost. Combined candidate
+spend was **$0.012695425**, including **$0.002829925** from the pilot, against
+the **$0.04** target. The evaluator kept the 512-token completion cap, one
+sequential attempt per pair, and disabled retries and fallbacks.
+
+Qwen3.5 Flash produced 21/22 schema-valid drafts and 16/22 validator
+acceptances. GPT-4.1 Mini and historical Gemini Flash-Lite both produced 22/22
+schema-valid drafts and 14/22 acceptances. In this sample Qwen had the lowest
+cost per accepted response, and Gemini had the most natural Thai drafts. All
+three received the same false-positive English refusal rejection. The review
+also identifies material false negatives in the candidate runs.
+
+See the [comparison report](../evaluation/m911-full-report.md),
+[raw results](../evaluation/m911-full-results.json),
+[blinded review](../evaluation/m911-full-blinded-review.md), and
+[answer key](../evaluation/m911-full-answer-key.md).
+
+## M9.11B.1 — Live Pilot Evaluation
+
+Status: completed under product-owner-approved monitored budget mode. The five
+prepared cases ran once per candidate, sequentially, with a 512-token
+completion cap and zero retries or fallbacks. Every call reported usage and
+cost. OpenRouter billed **$0.002829925** for 10 calls against the **$0.04**
+target. Each dispatch checked the remaining target against the price of the
+full completion allowance and an input estimate with explicit headroom.
+
+| Model | Validator acceptance | Mean latency | Cost for five cases |
+| --- | --- | --- | --- |
+| Qwen3.5 Flash | 3/5 | 1.160 s | $0.000353925 |
+| GPT-4.1 Mini | 4/5 | 1.920 s | $0.002476000 |
+| Gemini Flash-Lite, historical | 3/5 | 1.149 s | $0.000573200 |
+
+All three models preserved the English refusal in identical wording, and the
+validator rejected all three. Qwen returned a readable working-hours draft
+outside the required JSON wrapper. Qwen and GPT-4.1 Mini retained the speaker
+in the customer email, but each added an unsupported implication. The pilot
+is too small to establish a general editorial preference.
+
+The [blinded editorial review](../evaluation/m911-pilot-blinded-review.md) is
+paired with a separate [answer key](../evaluation/m911-pilot-answer-key.md).
+The [raw results](../evaluation/m911-pilot-results.json) preserve every
+candidate and the original spend and timing for replay. Pass the raw results
+to the full offline comparison with `--responses` to reuse all 10 pairs and
+prepare the other 34. The monitored target has $0.037170075 left after this
+pilot, with the historical Gemini cost accounted for separately.
+
+## M9.11B.1 — Small Pilot Evaluation
+
+Prepared offline with five existing M9.10.2 cases. Each case has one request
+per candidate model, for 10 total, with the M9.11A.1 prompts, schemas,
+validators, pinned prices, and 512-token completion cap.
+
+| Case | Coverage |
+| --- | --- |
+| `requirements-balanced` | Thai professional reframing |
+| `hours` | Conditional refusal |
+| `invoice` | Payment and preservation of 15,000 baht |
+| `customer` | Speaker attribution |
+| `english` | English inability and separate refusal |
+
+The verified reservation uses Alibaba's 991,808-token prompt ceiling and the
+OpenAI route's 1,047,576-token context ceiling as its input bound. The
+worst-case text-token reservation is **$2.42225120** for the pilot and
+**$10.65790528** for the full comparison. Even the lower single-request
+reservation, $0.06460064 for Qwen, exceeds the $0.04 cap. The maximum request
+count under guaranteed-cap mode was **0**. OpenRouter provides native token counts after
+generation, so the historical Gemini counts cannot establish a tighter
+guaranteed input bound for either candidate. The preparation step ran offline.
+[Alibaba endpoint](https://openrouter.ai/api/v1/models/qwen/qwen3.5-flash-02-23/endpoints) · [OpenAI endpoint](https://openrouter.ai/api/v1/models/openai/gpt-4.1-mini/endpoints) · [OpenRouter token accounting](https://openrouter.ai/docs/api_reference/overview)
+
+Generate the pilot plan with
+`python -m evaluation.m911a_model_comparison /path/to/new-pilot-dir --pilot`.
+When a pilot can run, keep its response fixtures, including rejected candidates
+and original timings. Pass the same `--responses` file to the full offline
+comparison without `--pilot`. It matches results by case and model, replays
+them through the same validators, and leaves those pairs out of the pending
+request manifest. All 10 recorded pilot responses leave 34 pending. Budget
+preflight continues to account for the full 44-request experiment.
+
+## M9.11A.1 — Preflight Repair
+
+Status: verified offline. Live generation remains blocked at preflight.
+
+The M9.10.2 launch trace dated 2026-12-23 records the temporary
+`diplomat-m9102-single-20261223/run.py` wrapper and its live invocation.
+That wrapper set `max_tokens: 512` in the outbound body before delegating
+to the HTTP transport. It also disabled provider fallbacks and capped input
+and output rates at $0.10 and $0.40 per million tokens. The workspace runner
+and saved response usage omit the outbound override. The earlier M9.11A
+description of the historical run as uncapped was incorrect.
+
+Both candidate requests now carry `max_tokens: 512`. The pinned Alibaba and
+OpenAI endpoints advertise support for that parameter. Routing requires
+parameter support, fixes one provider per model, disables fallback, and caps
+input/output rates at the table below with a zero per-request fee.
+[Alibaba endpoint](https://openrouter.ai/api/v1/models/qwen/qwen3.5-flash-02-23/endpoints) · [OpenAI endpoint](https://openrouter.ai/api/v1/models/openai/gpt-4.1-mini/endpoints) · [OpenRouter routing limits](https://openrouter.ai/docs/guides/routing/provider-selection#max-price)
+
+The experimental GPT-4.1 Mini schema requires `draft.subject` and permits
+`null`. It retains the original nonempty string constraint. Offline replay
+rejects a missing subject at schema parsing and uses the existing channel
+validator to require a nonempty email subject and a null chat subject.
+The adapter checks the emitted strict schema before dispatch. Compatibility
+was checked against the documented strict mode rules and mock responses.
+[OpenAI strict schema rules](https://developers.openai.com/api/docs/guides/structured-outputs#all-fields-must-be-required)
+
+At the recorded Gemini input volume and the full 512-token output allowance,
+the 44-request estimate is $0.03051795. That input volume is an estimate for
+the new endpoints. OpenRouter has no pre-request native token count, so the
+conservative reservation uses the published prompt or context ceilings and
+the pinned rates. Text token costs alone reserve $10.65790528 for the full
+batch. The $0.04 cap cannot be established with the available input evidence,
+and the adapter exposes only offline preparation and replay.
+[OpenRouter token accounting](https://openrouter.ai/docs/api_reference/overview) · [OpenRouter budget guidance](https://openrouter.ai/blog/llm-cost-per-customer/)
+
+## M9.11A — Controlled Model Comparison preparation
+
+Status: prepared offline, with preflight revised in M9.11A.1. The comparison uses the
+22 recorded M9.10.2 cases, the existing Gemini Flash-Lite outputs, and the same
+Direct Rewrite prompts, validators, and sampling settings.
+The plan contains one request per case for each candidate, 44 total, with
+provider and model fallback disabled and zero retries.
+
+| OpenRouter model | Pinned provider | USD per million input / output | Structured output |
+| --- | --- | --- | --- |
+| `qwen/qwen3.5-flash-02-23` | Alibaba | $0.065 / $0.26 | Advertised. Optional reasoning is disabled in the request. [Endpoint metadata](https://openrouter.ai/api/v1/models/qwen/qwen3.5-flash-02-23/endpoints) |
+| `openai/gpt-4.1-mini` | OpenAI | $0.40 / $1.60 | Advertised. The endpoint lists no reasoning parameter. [Endpoint metadata](https://openrouter.ai/api/v1/models/openai/gpt-4.1-mini/endpoints) |
+
+Applying the listed endpoint prices to the historical input and output token
+counts estimates $0.01193841 for both candidates.
+
+Run `python -m evaluation.m911a_model_comparison /path/to/new-output-dir`
+to generate the mock-only request manifest, budget preflight, blinded review
+template, and separate answer key. The optional `--responses` flag replays
+recorded HTTP fixtures locally and writes raw results, including rejected
+choices captured before parsing and validation. Include `case`, `model`,
+`http_status`, `payload`, and any original elapsed `seconds` per fixture.
+The template includes the historical
+drafts and empty slots for the two candidates. Score complete drafts with
+per-case randomized labels, then review Soft/Balanced/Firm tracks across
+matched inputs. Use the answer key after editorial scoring to compare
+validation acceptance, latency, and provider-reported spend. Account for
+channel differences in the requirements style group.
+
+## M9.10.2 — Diplomatic Reframing v1.2
+
+Status: one live evaluation completed. Experimental language quality remains mixed, with both substantive failures and validator false positives.
+
+[Writing style specification](WRITING_STYLE_SPEC.md) defines Soft, Balanced, and Firm. The Direct Rewrite prompt applies these styles to natural workplace Thai, removes rhetorical hostility, and preserves source-authorized meaning. The Balanced reference illustrates the order of facts, prerequisites, and authorized next steps. A conditional refusal alone gives no authorization to promise future work.
+
+The live evaluation used the 16 recorded M9.10 inputs with their original settings plus two unseen Thai inputs in all three styles. It made 22 OpenRouter requests with `google/gemini-2.5-flash-lite`, one per case, with zero retries. All 22 raw candidates were captured before parsing and validation. Provider-reported cost was $0.0025674, with 20,574 input and 1,275 output tokens. Mean latency was 1.249 seconds, with a median of 1.1445 seconds.
+
+The validator accepted 14/22. Editorial review found that candidates consistently removed rhetorical hostility, but some weakened refusals, altered speaker or recipient attribution, or introduced unsupported wording. The English workload rejection was a clear false positive. The unseen vendor email showed distinct styles with uneven fidelity, while Balanced and Firm were closer in the unseen handoff chat.
+
+The [raw results](../evaluation/m9102-diplomatic-results.json), [case-by-case review](../evaluation/m9102-diplomatic-review.md), and [style comparison](../evaluation/m9102-style-comparison.md) record inputs, outputs, and findings. The earlier focused offline verification passed 191 tests, including candidate capture for accepted, rejected, and malformed responses.
+
+## M9.10 — Natural Rewrite Quality Recovery
+
+Status: experimental implementation and 16 live Flash-Lite requests complete; product-owner language decision pending. The isolated Direct Rewrite engine now uses an explicit speaker, source-authority, output-language and delivery-style prompt with four small quality references, and requests only a structured subject/body draft in one call without retries. The default generation mode, public API and frontend are unchanged.
+
+The run captured every raw structured draft before validation. Live validation accepted 14/16; after a focused offline correction to a false-positive commitment check, replay still accepted 14/16, with a different rejected case. The coworker draft omitted an explicit refusal, the English workload draft weakened a refusal, and one accepted customer draft added unsupported resolution language. Thai language and channel contracts held in this 16-case sample, but several drafts remained mechanical or generic. Total actual OpenRouter cost was $0.0016734 for 12,994 input and 935 output tokens; mean latency was 1.192 seconds. Focused offline tests passed (24 cases), and `git diff --check` passed. See `evaluation/m910-natural-results.json` for complete per-case raw outputs and measurements and `evaluation/m910-natural-review.md` for side-by-side language review and findings. Do not migrate the engine or declare product acceptance without owner review. If quality remains inadequate, compare application models under the same controlled rubric.
+
 ## M9.9.1 — Raw language quality evaluation
 
 Status: 12/12 live Direct Rewrite requests completed; paired blinded review and answer key prepared.

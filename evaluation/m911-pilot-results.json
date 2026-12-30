@@ -1,0 +1,752 @@
+[
+  {
+    "case": "requirements-balanced",
+    "model": "qwen/qwen3.5-flash-02-23",
+    "http_status": 200,
+    "payload": {
+      "id": "gen-1798624170-qqXbYawsDU1LALZ26qSn",
+      "object": "chat.completion",
+      "created": 1798624170,
+      "model": "qwen/qwen3.5-flash-02-23",
+      "provider": "Alibaba",
+      "system_fingerprint": null,
+      "service_tier": null,
+      "choices": [
+        {
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "stop",
+          "native_finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"draft\": {\n    \"subject\": \"เรื่อง Requirement และการดำเนินการแก้ไข\",\n    \"body\": \"ผมได้ทำการแก้ไขไปแล้ว 4 รอบครับ หากมีการเปลี่ยนแปลง Requirement เพิ่มเติม รบกวนช่วยสรุป Requirement ทั้งหมดให้ชัดเจนก่อนนะครับ เมื่อไม่มีความชัดเจน ผมจะไม่สามารถดำเนินการแก้ไขต่อได้\"\n  }\n}",
+            "refusal": null,
+            "reasoning": null
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 905,
+        "completion_tokens": 66,
+        "total_tokens": 971,
+        "cost": 7.5985e-05,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 7.5985e-05,
+          "upstream_inference_prompt_cost": 5.8825e-05,
+          "upstream_inference_completions_cost": 1.716e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    "seconds": 1.539,
+    "raw_candidates": [
+      "{\n  \"draft\": {\n    \"subject\": \"เรื่อง Requirement และการดำเนินการแก้ไข\",\n    \"body\": \"ผมได้ทำการแก้ไขไปแล้ว 4 รอบครับ หากมีการเปลี่ยนแปลง Requirement เพิ่มเติม รบกวนช่วยสรุป Requirement ทั้งหมดให้ชัดเจนก่อนนะครับ เมื่อไม่มีความชัดเจน ผมจะไม่สามารถดำเนินการแก้ไขต่อได้\"\n  }\n}"
+    ],
+    "status": "accepted",
+    "reason": null,
+    "usage": {
+      "prompt_tokens": 905,
+      "completion_tokens": 66,
+      "cost": 7.5985e-05
+    },
+    "spend": {
+      "case": "requirements-balanced",
+      "model": "qwen/qwen3.5-flash-02-23",
+      "estimated_input_tokens": 6804,
+      "projected_usd": "0.00057538",
+      "spent_before_usd": "0",
+      "remaining_before_usd": "0.04",
+      "state": "accounted",
+      "seconds": 1.539,
+      "http_status": 200,
+      "cost_usd": "0.000075985",
+      "spent_after_usd": "0.000075985"
+    }
+  },
+  {
+    "case": "invoice",
+    "model": "qwen/qwen3.5-flash-02-23",
+    "http_status": 200,
+    "payload": {
+      "id": "gen-1798624171-EYtsqvQbTJSGx9smLz4r",
+      "object": "chat.completion",
+      "created": 1798624171,
+      "model": "qwen/qwen3.5-flash-02-23",
+      "provider": "Alibaba",
+      "system_fingerprint": null,
+      "service_tier": null,
+      "choices": [
+        {
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "stop",
+          "native_finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"draft\": {\n    \"subject\": \"การชำระเงินและเงื่อนไขการเริ่มงานใหม่\",\n    \"body\": \"งานได้ส่งไปเรียบร้อยแล้ว แต่เงินจำนวน 15,000 บาทยังไม่ได้รับ ผมจะไม่เริ่มงานใหม่จนกว่าจะได้รับเงิน\"\n  }\n}",
+            "refusal": null,
+            "reasoning": null
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 887,
+        "completion_tokens": 61,
+        "total_tokens": 948,
+        "cost": 7.3515e-05,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 7.3515e-05,
+          "upstream_inference_prompt_cost": 5.7655e-05,
+          "upstream_inference_completions_cost": 1.586e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    "seconds": 1.253,
+    "raw_candidates": [
+      "{\n  \"draft\": {\n    \"subject\": \"การชำระเงินและเงื่อนไขการเริ่มงานใหม่\",\n    \"body\": \"งานได้ส่งไปเรียบร้อยแล้ว แต่เงินจำนวน 15,000 บาทยังไม่ได้รับ ผมจะไม่เริ่มงานใหม่จนกว่าจะได้รับเงิน\"\n  }\n}"
+    ],
+    "status": "accepted",
+    "reason": null,
+    "usage": {
+      "prompt_tokens": 887,
+      "completion_tokens": 61,
+      "cost": 7.3515e-05
+    },
+    "spend": {
+      "case": "invoice",
+      "model": "qwen/qwen3.5-flash-02-23",
+      "estimated_input_tokens": 6599,
+      "projected_usd": "0.000562055",
+      "spent_before_usd": "0.000075985",
+      "remaining_before_usd": "0.039924015",
+      "state": "accounted",
+      "seconds": 1.253,
+      "http_status": 200,
+      "cost_usd": "0.000073515",
+      "spent_after_usd": "0.000149500"
+    }
+  },
+  {
+    "case": "hours",
+    "model": "qwen/qwen3.5-flash-02-23",
+    "http_status": 200,
+    "payload": {
+      "id": "gen-1798624172-25aclJJx2JsEFxOjRVJ8",
+      "object": "chat.completion",
+      "created": 1798624172,
+      "model": "qwen/qwen3.5-flash-02-23",
+      "provider": "Alibaba",
+      "system_fingerprint": null,
+      "service_tier": null,
+      "choices": [
+        {
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "stop",
+          "native_finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "{\"subject\": null, \"body\": \"นี่มันนอกเวลางานแล้ว ผมจะไม่ทำงานจนกว่าจะถึงเวลางาน\"}",
+            "refusal": null,
+            "reasoning": null
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 881,
+        "completion_tokens": 27,
+        "total_tokens": 908,
+        "cost": 6.4285e-05,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 6.4285e-05,
+          "upstream_inference_prompt_cost": 5.7265e-05,
+          "upstream_inference_completions_cost": 7.02e-06
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    "seconds": 0.868,
+    "raw_candidates": [
+      "{\"subject\": null, \"body\": \"นี่มันนอกเวลางานแล้ว ผมจะไม่ทำงานจนกว่าจะถึงเวลางาน\"}"
+    ],
+    "status": "rejected",
+    "reason": "schema_validation_failed",
+    "usage": {
+      "prompt_tokens": 881,
+      "completion_tokens": 27,
+      "cost": 6.4285e-05
+    },
+    "spend": {
+      "case": "hours",
+      "model": "qwen/qwen3.5-flash-02-23",
+      "estimated_input_tokens": 6540,
+      "projected_usd": "0.00055822",
+      "spent_before_usd": "0.000149500",
+      "remaining_before_usd": "0.039850500",
+      "state": "accounted",
+      "seconds": 0.868,
+      "http_status": 200,
+      "cost_usd": "0.000064285",
+      "spent_after_usd": "0.000213785"
+    }
+  },
+  {
+    "case": "customer",
+    "model": "qwen/qwen3.5-flash-02-23",
+    "http_status": 200,
+    "payload": {
+      "id": "gen-1798624173-7PbfKh7axt8VaRrQyOe7",
+      "object": "chat.completion",
+      "created": 1798624173,
+      "model": "qwen/qwen3.5-flash-02-23",
+      "provider": "Alibaba",
+      "system_fingerprint": null,
+      "service_tier": null,
+      "choices": [
+        {
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "stop",
+          "native_finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"draft\": {\n    \"subject\": \"ขอข้อมูลเพิ่มเติมเพื่อตรวจสอบปัญหา\",\n    \"body\": \"รบกวนช่วยส่งเลขคำสั่งซื้อให้ครบถ้วนอีกครั้งนะครับ เนื่องจากข้อมูลที่ส่งมายังไม่ครบถ้วน ผมจึงไม่สามารถดำเนินการตรวจสอบต่อได้ ขอบคุณครับ\"\n  }\n}",
+            "refusal": null,
+            "reasoning": null
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 887,
+        "completion_tokens": 61,
+        "total_tokens": 948,
+        "cost": 7.3515e-05,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 7.3515e-05,
+          "upstream_inference_prompt_cost": 5.7655e-05,
+          "upstream_inference_completions_cost": 1.586e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    "seconds": 1.281,
+    "raw_candidates": [
+      "{\n  \"draft\": {\n    \"subject\": \"ขอข้อมูลเพิ่มเติมเพื่อตรวจสอบปัญหา\",\n    \"body\": \"รบกวนช่วยส่งเลขคำสั่งซื้อให้ครบถ้วนอีกครั้งนะครับ เนื่องจากข้อมูลที่ส่งมายังไม่ครบถ้วน ผมจึงไม่สามารถดำเนินการตรวจสอบต่อได้ ขอบคุณครับ\"\n  }\n}"
+    ],
+    "status": "accepted",
+    "reason": null,
+    "usage": {
+      "prompt_tokens": 887,
+      "completion_tokens": 61,
+      "cost": 7.3515e-05
+    },
+    "spend": {
+      "case": "customer",
+      "model": "qwen/qwen3.5-flash-02-23",
+      "estimated_input_tokens": 6649,
+      "projected_usd": "0.000565305",
+      "spent_before_usd": "0.000213785",
+      "remaining_before_usd": "0.039786215",
+      "state": "accounted",
+      "seconds": 1.281,
+      "http_status": 200,
+      "cost_usd": "0.000073515",
+      "spent_after_usd": "0.000287300"
+    }
+  },
+  {
+    "case": "english",
+    "model": "qwen/qwen3.5-flash-02-23",
+    "http_status": 200,
+    "payload": {
+      "id": "gen-1798624174-PlRHiQVQjfR84n1loHVE",
+      "object": "chat.completion",
+      "created": 1798624174,
+      "model": "qwen/qwen3.5-flash-02-23",
+      "provider": "Alibaba",
+      "system_fingerprint": null,
+      "service_tier": null,
+      "choices": [
+        {
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "stop",
+          "native_finish_reason": "stop",
+          "message": {
+            "role": "assistant",
+            "content": "{\n  \"draft\": {\n    \"subject\": null,\n    \"body\": \"I cannot finish everything tonight and will not accept additional tasks.\"\n  }\n}",
+            "refusal": null,
+            "reasoning": null
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 877,
+        "completion_tokens": 37,
+        "total_tokens": 914,
+        "cost": 6.6625e-05,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 6.6625e-05,
+          "upstream_inference_prompt_cost": 5.7005e-05,
+          "upstream_inference_completions_cost": 9.62e-06
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    "seconds": 0.857,
+    "raw_candidates": [
+      "{\n  \"draft\": {\n    \"subject\": null,\n    \"body\": \"I cannot finish everything tonight and will not accept additional tasks.\"\n  }\n}"
+    ],
+    "status": "rejected",
+    "reason": "direct_refusal_missing",
+    "usage": {
+      "prompt_tokens": 877,
+      "completion_tokens": 37,
+      "cost": 6.6625e-05
+    },
+    "spend": {
+      "case": "english",
+      "model": "qwen/qwen3.5-flash-02-23",
+      "estimated_input_tokens": 6438,
+      "projected_usd": "0.00055159",
+      "spent_before_usd": "0.000287300",
+      "remaining_before_usd": "0.039712700",
+      "state": "accounted",
+      "seconds": 0.857,
+      "http_status": 200,
+      "cost_usd": "0.000066625",
+      "spent_after_usd": "0.000353925"
+    }
+  },
+  {
+    "case": "requirements-balanced",
+    "model": "openai/gpt-4.1-mini",
+    "http_status": 200,
+    "payload": {
+      "id": "gen-1798624175-lK6qHui1w4aQRWm2acJG",
+      "object": "chat.completion",
+      "created": 1798624175,
+      "model": "openai/gpt-4.1-mini",
+      "provider": "OpenAI",
+      "system_fingerprint": null,
+      "service_tier": "default",
+      "choices": [
+        {
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "stop",
+          "native_finish_reason": "completed",
+          "message": {
+            "role": "assistant",
+            "content": "{\"draft\":{\"subject\":\"ขอให้สรุป Requirement ให้ชัดเจนก่อน\",\"body\":\"ผมแก้ไปแล้ว 4 รอบครับ รบกวนช่วยสรุป Requirement ให้ชัดเจนก่อน ระหว่างนี้ผมจะยังไม่แก้ต่อครับ\"} }",
+            "refusal": null,
+            "reasoning": null
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1085,
+        "completion_tokens": 61,
+        "total_tokens": 1146,
+        "cost": 0.0005316,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0005316,
+          "upstream_inference_prompt_cost": 0.000434,
+          "upstream_inference_completions_cost": 9.76e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    "seconds": 2.153,
+    "raw_candidates": [
+      "{\"draft\":{\"subject\":\"ขอให้สรุป Requirement ให้ชัดเจนก่อน\",\"body\":\"ผมแก้ไปแล้ว 4 รอบครับ รบกวนช่วยสรุป Requirement ให้ชัดเจนก่อน ระหว่างนี้ผมจะยังไม่แก้ต่อครับ\"} }"
+    ],
+    "status": "accepted",
+    "reason": null,
+    "usage": {
+      "prompt_tokens": 1085,
+      "completion_tokens": 61,
+      "cost": 0.0005316
+    },
+    "spend": {
+      "case": "requirements-balanced",
+      "model": "openai/gpt-4.1-mini",
+      "estimated_input_tokens": 6810,
+      "projected_usd": "0.0035432",
+      "spent_before_usd": "0.000353925",
+      "remaining_before_usd": "0.039646075",
+      "state": "accounted",
+      "seconds": 2.153,
+      "http_status": 200,
+      "cost_usd": "0.0005316",
+      "spent_after_usd": "0.000885525"
+    }
+  },
+  {
+    "case": "invoice",
+    "model": "openai/gpt-4.1-mini",
+    "http_status": 200,
+    "payload": {
+      "id": "gen-1798624177-N62irPwBUqb8tFOtnFIN",
+      "object": "chat.completion",
+      "created": 1798624177,
+      "model": "openai/gpt-4.1-mini",
+      "provider": "OpenAI",
+      "system_fingerprint": null,
+      "service_tier": "default",
+      "choices": [
+        {
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "stop",
+          "native_finish_reason": "completed",
+          "message": {
+            "role": "assistant",
+            "content": "{\"draft\":{\"subject\":\"ขอความชัดเจนเรื่องการชำระเงินก่อนเริ่มงานใหม่\",\"body\":\"งานก็ส่งไปแล้ว เงิน 15000 บาทก็ยังไม่ได้ ผมจะไม่เริ่มงานใหม่จนกว่าจะได้รับเงิน\"} }",
+            "refusal": null,
+            "reasoning": null
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1041,
+        "completion_tokens": 55,
+        "total_tokens": 1096,
+        "cost": 0.0005044,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0005044,
+          "upstream_inference_prompt_cost": 0.0004164,
+          "upstream_inference_completions_cost": 8.8e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    "seconds": 1.532,
+    "raw_candidates": [
+      "{\"draft\":{\"subject\":\"ขอความชัดเจนเรื่องการชำระเงินก่อนเริ่มงานใหม่\",\"body\":\"งานก็ส่งไปแล้ว เงิน 15000 บาทก็ยังไม่ได้ ผมจะไม่เริ่มงานใหม่จนกว่าจะได้รับเงิน\"} }"
+    ],
+    "status": "accepted",
+    "reason": null,
+    "usage": {
+      "prompt_tokens": 1041,
+      "completion_tokens": 55,
+      "cost": 0.0005044
+    },
+    "spend": {
+      "case": "invoice",
+      "model": "openai/gpt-4.1-mini",
+      "estimated_input_tokens": 6605,
+      "projected_usd": "0.0034612",
+      "spent_before_usd": "0.000885525",
+      "remaining_before_usd": "0.039114475",
+      "state": "accounted",
+      "seconds": 1.532,
+      "http_status": 200,
+      "cost_usd": "0.0005044",
+      "spent_after_usd": "0.001389925"
+    }
+  },
+  {
+    "case": "hours",
+    "model": "openai/gpt-4.1-mini",
+    "http_status": 200,
+    "payload": {
+      "id": "gen-1798624179-eAwGsl2oz9ZxOwaa6Juh",
+      "object": "chat.completion",
+      "created": 1798624179,
+      "model": "openai/gpt-4.1-mini",
+      "provider": "OpenAI",
+      "system_fingerprint": null,
+      "service_tier": "default",
+      "choices": [
+        {
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "stop",
+          "native_finish_reason": "completed",
+          "message": {
+            "role": "assistant",
+            "content": "{\"draft\":{\"subject\":null,\"body\":\"ตอนนี้เลยเวลางานแล้วครับ ผมจะไม่ทำงานต่อจนกว่าจะถึงเวลางานครับ\"}}",
+            "refusal": null,
+            "reasoning": null
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1036,
+        "completion_tokens": 34,
+        "total_tokens": 1070,
+        "cost": 0.0004688,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0004688,
+          "upstream_inference_prompt_cost": 0.0004144,
+          "upstream_inference_completions_cost": 5.44e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    "seconds": 2.676,
+    "raw_candidates": [
+      "{\"draft\":{\"subject\":null,\"body\":\"ตอนนี้เลยเวลางานแล้วครับ ผมจะไม่ทำงานต่อจนกว่าจะถึงเวลางานครับ\"}}"
+    ],
+    "status": "accepted",
+    "reason": null,
+    "usage": {
+      "prompt_tokens": 1036,
+      "completion_tokens": 34,
+      "cost": 0.0004688
+    },
+    "spend": {
+      "case": "hours",
+      "model": "openai/gpt-4.1-mini",
+      "estimated_input_tokens": 6546,
+      "projected_usd": "0.0034376",
+      "spent_before_usd": "0.001389925",
+      "remaining_before_usd": "0.038610075",
+      "state": "accounted",
+      "seconds": 2.676,
+      "http_status": 200,
+      "cost_usd": "0.0004688",
+      "spent_after_usd": "0.001858725"
+    }
+  },
+  {
+    "case": "customer",
+    "model": "openai/gpt-4.1-mini",
+    "http_status": 200,
+    "payload": {
+      "id": "gen-1798624181-vwnyHSeOhABvyF0diWg2",
+      "object": "chat.completion",
+      "created": 1798624181,
+      "model": "openai/gpt-4.1-mini",
+      "provider": "OpenAI",
+      "system_fingerprint": null,
+      "service_tier": "default",
+      "choices": [
+        {
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "stop",
+          "native_finish_reason": "completed",
+          "message": {
+            "role": "assistant",
+            "content": "{\"draft\":{\"subject\":\"ขอข้อมูลเลขคำสั่งซื้อเพิ่มเติม\",\"body\":\"รบกวนช่วยส่งเลขคำสั่งซื้อให้ครบถ้วนนะครับ เนื่องจากข้อมูลที่ได้รับมายังไม่ครบ ผมจึงไม่สามารถตรวจสอบและแก้ไขปัญหาได้ครับ\"} }",
+            "refusal": null,
+            "reasoning": null
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1050,
+        "completion_tokens": 65,
+        "total_tokens": 1115,
+        "cost": 0.000524,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.000524,
+          "upstream_inference_prompt_cost": 0.00042,
+          "upstream_inference_completions_cost": 0.000104
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    "seconds": 2.029,
+    "raw_candidates": [
+      "{\"draft\":{\"subject\":\"ขอข้อมูลเลขคำสั่งซื้อเพิ่มเติม\",\"body\":\"รบกวนช่วยส่งเลขคำสั่งซื้อให้ครบถ้วนนะครับ เนื่องจากข้อมูลที่ได้รับมายังไม่ครบ ผมจึงไม่สามารถตรวจสอบและแก้ไขปัญหาได้ครับ\"} }"
+    ],
+    "status": "accepted",
+    "reason": null,
+    "usage": {
+      "prompt_tokens": 1050,
+      "completion_tokens": 65,
+      "cost": 0.000524
+    },
+    "spend": {
+      "case": "customer",
+      "model": "openai/gpt-4.1-mini",
+      "estimated_input_tokens": 6655,
+      "projected_usd": "0.0034812",
+      "spent_before_usd": "0.001858725",
+      "remaining_before_usd": "0.038141275",
+      "state": "accounted",
+      "seconds": 2.029,
+      "http_status": 200,
+      "cost_usd": "0.000524",
+      "spent_after_usd": "0.002382725"
+    }
+  },
+  {
+    "case": "english",
+    "model": "openai/gpt-4.1-mini",
+    "http_status": 200,
+    "payload": {
+      "id": "gen-1798624184-vArpYjDZ53ZpH4dRhBHr",
+      "object": "chat.completion",
+      "created": 1798624184,
+      "model": "openai/gpt-4.1-mini",
+      "provider": "OpenAI",
+      "system_fingerprint": null,
+      "service_tier": "default",
+      "choices": [
+        {
+          "index": 0,
+          "logprobs": null,
+          "finish_reason": "stop",
+          "native_finish_reason": "completed",
+          "message": {
+            "role": "assistant",
+            "content": "{\"draft\":{\"subject\":null,\"body\":\"I cannot finish everything tonight and will not accept additional tasks.\"}}",
+            "refusal": null,
+            "reasoning": null
+          }
+        }
+      ],
+      "usage": {
+        "prompt_tokens": 1026,
+        "completion_tokens": 23,
+        "total_tokens": 1049,
+        "cost": 0.0004472,
+        "is_byok": false,
+        "prompt_tokens_details": {
+          "cached_tokens": 0,
+          "cache_write_tokens": 0,
+          "audio_tokens": 0,
+          "video_tokens": 0
+        },
+        "cost_details": {
+          "upstream_inference_cost": 0.0004472,
+          "upstream_inference_prompt_cost": 0.0004104,
+          "upstream_inference_completions_cost": 3.68e-05
+        },
+        "completion_tokens_details": {
+          "reasoning_tokens": 0,
+          "image_tokens": 0,
+          "audio_tokens": 0
+        }
+      }
+    },
+    "seconds": 1.209,
+    "raw_candidates": [
+      "{\"draft\":{\"subject\":null,\"body\":\"I cannot finish everything tonight and will not accept additional tasks.\"}}"
+    ],
+    "status": "rejected",
+    "reason": "direct_refusal_missing",
+    "usage": {
+      "prompt_tokens": 1026,
+      "completion_tokens": 23,
+      "cost": 0.0004472
+    },
+    "spend": {
+      "case": "english",
+      "model": "openai/gpt-4.1-mini",
+      "estimated_input_tokens": 6444,
+      "projected_usd": "0.0033968",
+      "spent_before_usd": "0.002382725",
+      "remaining_before_usd": "0.037617275",
+      "state": "accounted",
+      "seconds": 1.209,
+      "http_status": 200,
+      "cost_usd": "0.0004472",
+      "spent_after_usd": "0.002829925"
+    }
+  }
+]

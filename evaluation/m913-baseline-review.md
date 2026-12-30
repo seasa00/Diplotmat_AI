@@ -1,0 +1,26 @@
+# M9.13 paired editorial review
+
+The evaluation unit is the draft returned by the engine after its normal validation, normalization, assembly, and subject selection. The frozen rubric treats retained hostility as material. “Usable” requires acceptance, fidelity, professional delivery suitable for the selected tone, and zero unsupported additions. A plan that fails parsing produces no draft to score. The Direct Rewrite column carries forward the original editorial judgments. [Frozen rubric and expected meanings](m912-holdout-protocol.json) · [Recorded Direct Rewrite review](m912-holdout-review.md)
+
+| Case | EditPlan verdict | Editorial evidence for EditPlan | Direct Rewrite outcome on the same case |
+| --- | --- | --- | --- |
+| th-metric-signoff-soft | Accepted, material | Removes the hostile question and keeps both metrics and the separation request. Passive wording omits the data team as the required checker. The disagreement-led opening is abrupt for Soft. | Accepted, material. Drops the disagreement and replaces checking with receipt. |
+| th-metric-signoff-balanced | Accepted, material | The data team's duties and sign-off condition survive, but the original accusatory question opens the chat. Colloquial and confrontational. | Accepted, usable. Keeps roles and both metrics and removes the attack. |
+| th-metric-signoff-firm | Accepted, material | Delivered body matches Balanced verbatim, despite a cleaner proposed replacement in the raw plan. Retains the attack and buries the boundary. | Accepted, material. Leads with sign-off but drops the separation request and metric names. |
+| th-equipment-training-soft | Accepted, material and addition | Natural, polite wording keeps Tuesday attached to equipment acceptance, the named substitute request, and who arranges cover. Substitutes inability for a definite refusal, introducing a capacity claim. | Rejected. Drops the name request and assures availability. |
+| th-equipment-training-balanced | Accepted, usable | Natural fact-led account of Tuesday duty, refusal, recipient-arranged coverage and name request. Removes the hostile opener. Email subject is generic. | Rejected. Weakens refusal to inconvenience. |
+| th-equipment-training-firm | Accepted, material | Retains the facts and condition but opens with the original taunt about always being available. Misses the Firm opening and professional register. | Rejected. Moves Tuesday onto the refusal to teach. |
+| th-deposit-dispute | Accepted, material | Correctly retains approval authority, 12,350 baht, Wednesday, Friday and the corrected-invoice condition. Leads with a confrontational challenge about the amount. | Accepted, material. Changes refusal to approve into refusal to pay. |
+| th-quality-ownership | Accepted, material | Both engines repeat the source. Counts, unknown cause, and recipients survive. The scapegoating accusation remains. | Accepted, material for the same opener. |
+| th-approval-role | Accepted, material | Keeps the female sender, HR authority and employee's responsibility. The “I already told you” rebuke fails Soft and workplace professionalism. | Rejected. Adds an apology and changes speaker. |
+| th-no-recording | Accepted, usable | Professional Firm control. Keeps personal audio refusal, permission to list attendance and the organizer notification request. | Accepted, usable. Same body. |
+| th-room-control | Accepted, usable | Natural fact-led email preserves the facilities check, room, availability time, and confirmation deadline. Generic subject introduces no exam purpose. | Accepted with a context-only exam purpose. |
+| th-lab-missing | Accepted, usable | Opens neutrally with the shared problem of the missing code, then keeps the sender's registration inability and polite side-label photo request. Removes the accusation without adding a cause. | Accepted, material. Retains the hostile question and adds explicit causality. |
+| en-budget-authority | Rejected, unscorable | Only a partial plan exists. Its operations end mid-field at the completion limit. | Rejected. Readable Firm draft imports $9,800. |
+| en-early-travel | Accepted, material | Keeps the noon boundary, Saturday, evening refusal and reassignment request distinct. Repeats the hostile opening in a Soft chat. | Rejected. Changes timing and modality and imports Sunday and hotel details. |
+| en-calibration-method | Accepted, usable | Professional control keeps Jamie, 27 readings, Monday, both averages and unapproved status. Generic subject avoids the worksheet inference. | Accepted with a context-only worksheet in the subject. |
+| en-renewal-control | Accepted, usable | Natural Balanced control preserves the 18-license quote due Thursday and Finance's review upon receipt. | Accepted, usable. Same body. |
+
+## Tone differentiation
+
+For metric sign-off, EditPlan Soft removes the attack but loses the checking actor. Balanced and Firm deliver identical hostile openings. For equipment training, Balanced alone delivers the full meaning professionally. Soft shifts refusal to inability and Firm keeps the taunt. Both groups fail the frozen differentiation criterion. Direct Rewrite varied the opening and order more visibly in both groups, but its meaning changes also disqualified both. [Raw EditPlans and delivered drafts](m913-baseline-results.json)

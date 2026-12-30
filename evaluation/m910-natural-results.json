@@ -1,0 +1,960 @@
+[
+  {
+    "case": "requirements-soft",
+    "engine": "direct",
+    "model": "google/gemini-2.5-flash-lite",
+    "input": {
+      "received_message": "พี่ขอเปลี่ยน Requirement อีกนิดนึงนะ ช่วยแก้ให้เสร็จภายในพรุ่งนี้ด้วย",
+      "raw_response": "พี่จะเปลี่ยน Requirement อีกกี่รอบวะ ผมแก้ไป 4 รอบแล้ว ถ้ายังไม่สรุปให้ชัดเจนผมจะไม่แก้ต่อ",
+      "scenario": "general",
+      "must_include": [],
+      "must_not_say": [],
+      "channel": "chat",
+      "tone": "soft",
+      "goal": "",
+      "recipient": "coworker",
+      "language": "th"
+    },
+    "baseline_edit_draft": {
+      "subject": null,
+      "body": "พี่จะเปลี่ยน Requirement อีกกี่รอบครับ ผมแก้ไขไป 4 รอบแล้ว หากยังไม่สรุปให้ชัดเจน ผมจะไม่แก้ไขต่อ"
+    },
+    "status": "accepted",
+    "output": {
+      "draft": {
+        "subject": null,
+        "body": "พี่ครับ ผมแก้ Requirement มา 4 รอบแล้ว เลยอยากรบกวนพี่ช่วยสรุป Requirement ให้ชัดเจนอีกทีนะครับ ระหว่างนี้ผมขอพักการแก้ไขไว้ก่อนจนกว่าจะได้ข้อสรุปครับ"
+      },
+      "analysis": {
+        "emotions": [],
+        "original_intent": "พี่จะเปลี่ยน Requirement อีกกี่รอบวะ ผมแก้ไป 4 รอบแล้ว ถ้ายังไม่สรุปให้ชัดเจนผมจะไม่แก้ต่อ",
+        "facts": [],
+        "requested_actions": [],
+        "boundaries": [],
+        "risk_flags": []
+      },
+      "transformation": {
+        "preserved_points": [],
+        "removed_elements": []
+      },
+      "warnings": [
+        "Experimental rewrite. Review meaning and commitments before sending."
+      ],
+      "ready_to_send": {
+        "has_clear_action": false,
+        "boundaries_preserved": false,
+        "must_include_satisfied": false,
+        "must_not_say_satisfied": false,
+        "unsupported_facts_detected": false,
+        "unsupported_commitments_detected": false
+      }
+    },
+    "raw_candidate": {
+      "draft": {
+        "subject": null,
+        "body": "พี่ครับ ผมแก้ Requirement มา 4 รอบแล้ว เลยอยากรบกวนพี่ช่วยสรุป Requirement ให้ชัดเจนอีกทีนะครับ ระหว่างนี้ผมขอพักการแก้ไขไว้ก่อนจนกว่าจะได้ข้อสรุปครับ"
+      }
+    },
+    "seconds": 1.644,
+    "calls": 1,
+    "usage": {
+      "prompt_tokens": 834,
+      "completion_tokens": 70,
+      "cost": 0.0001114
+    }
+  },
+  {
+    "case": "requirements-balanced",
+    "engine": "direct",
+    "model": "google/gemini-2.5-flash-lite",
+    "input": {
+      "received_message": "พี่ขอเปลี่ยน Requirement อีกนิดนึงนะ ช่วยแก้ให้เสร็จภายในพรุ่งนี้ด้วย",
+      "raw_response": "พี่จะเปลี่ยน Requirement อีกกี่รอบวะ ผมแก้ไป 4 รอบแล้ว ถ้ายังไม่สรุปให้ชัดเจนผมจะไม่แก้ต่อ",
+      "scenario": "general",
+      "must_include": [],
+      "must_not_say": [],
+      "channel": "email",
+      "tone": "balanced",
+      "goal": "",
+      "recipient": "coworker",
+      "language": "th"
+    },
+    "baseline_edit_draft": {
+      "subject": "ข้อความเกี่ยวกับงาน",
+      "body": "พี่จะเปลี่ยน Requirement อีกกี่รอบครับ ผมแก้ไขไปแล้ว 4 รอบ หากยังไม่สรุปให้ชัดเจน ผมจะไม่ดำเนินการแก้ไขต่อ"
+    },
+    "status": "accepted",
+    "output": {
+      "draft": {
+        "subject": "สรุป Requirement ก่อนเริ่มแก้งาน",
+        "body": "ผมแก้งานส่วนนี้ไปแล้ว 4 รอบครับพี่ รบกวนช่วยสรุป Requirement ให้ชัดเจนก่อนนะครับ ผมขอพักการแก้ไขไว้จนกว่าจะได้ข้อสรุปครับ"
+      },
+      "analysis": {
+        "emotions": [],
+        "original_intent": "พี่จะเปลี่ยน Requirement อีกกี่รอบวะ ผมแก้ไป 4 รอบแล้ว ถ้ายังไม่สรุปให้ชัดเจนผมจะไม่แก้ต่อ",
+        "facts": [],
+        "requested_actions": [],
+        "boundaries": [],
+        "risk_flags": []
+      },
+      "transformation": {
+        "preserved_points": [],
+        "removed_elements": []
+      },
+      "warnings": [
+        "Experimental rewrite. Review meaning and commitments before sending."
+      ],
+      "ready_to_send": {
+        "has_clear_action": false,
+        "boundaries_preserved": false,
+        "must_include_satisfied": false,
+        "must_not_say_satisfied": false,
+        "unsupported_facts_detected": false,
+        "unsupported_commitments_detected": false
+      }
+    },
+    "raw_candidate": {
+      "draft": {
+        "subject": "สรุป Requirement ก่อนเริ่มแก้งาน",
+        "body": "ผมแก้งานส่วนนี้ไปแล้ว 4 รอบครับพี่ รบกวนช่วยสรุป Requirement ให้ชัดเจนก่อนนะครับ ผมขอพักการแก้ไขไว้จนกว่าจะได้ข้อสรุปครับ"
+      }
+    },
+    "seconds": 1.292,
+    "calls": 1,
+    "usage": {
+      "prompt_tokens": 834,
+      "completion_tokens": 71,
+      "cost": 0.0001118
+    }
+  },
+  {
+    "case": "requirements-firm",
+    "engine": "direct",
+    "model": "google/gemini-2.5-flash-lite",
+    "input": {
+      "received_message": "พี่ขอเปลี่ยน Requirement อีกนิดนึงนะ ช่วยแก้ให้เสร็จภายในพรุ่งนี้ด้วย",
+      "raw_response": "พี่จะเปลี่ยน Requirement อีกกี่รอบวะ ผมแก้ไป 4 รอบแล้ว ถ้ายังไม่สรุปให้ชัดเจนผมจะไม่แก้ต่อ",
+      "scenario": "general",
+      "must_include": [],
+      "must_not_say": [],
+      "channel": "chat",
+      "tone": "firm",
+      "goal": "",
+      "recipient": "coworker",
+      "language": "th"
+    },
+    "baseline_edit_draft": {
+      "subject": null,
+      "body": "พี่จะเปลี่ยน Requirement อีกกี่รอบวะ ผมแก้ไป 4 รอบแล้ว ถ้ายังไม่สรุปให้ชัดเจนผมจะไม่แก้ต่อ"
+    },
+    "status": "accepted",
+    "output": {
+      "draft": {
+        "subject": null,
+        "body": "งานส่วนนี้แก้มา 4 รอบแล้ว ผมจะยังไม่แก้เพิ่มเติมจนกว่าจะได้ข้อสรุปเรื่อง Requirement ที่ชัดเจน"
+      },
+      "analysis": {
+        "emotions": [],
+        "original_intent": "พี่จะเปลี่ยน Requirement อีกกี่รอบวะ ผมแก้ไป 4 รอบแล้ว ถ้ายังไม่สรุปให้ชัดเจนผมจะไม่แก้ต่อ",
+        "facts": [],
+        "requested_actions": [],
+        "boundaries": [],
+        "risk_flags": []
+      },
+      "transformation": {
+        "preserved_points": [],
+        "removed_elements": []
+      },
+      "warnings": [
+        "Experimental rewrite. Review meaning and commitments before sending."
+      ],
+      "ready_to_send": {
+        "has_clear_action": false,
+        "boundaries_preserved": false,
+        "must_include_satisfied": false,
+        "must_not_say_satisfied": false,
+        "unsupported_facts_detected": false,
+        "unsupported_commitments_detected": false
+      }
+    },
+    "raw_candidate": {
+      "draft": {
+        "subject": null,
+        "body": "งานส่วนนี้แก้มา 4 รอบแล้ว ผมจะยังไม่แก้เพิ่มเติมจนกว่าจะได้ข้อสรุปเรื่อง Requirement ที่ชัดเจน"
+      }
+    },
+    "seconds": 1.072,
+    "calls": 1,
+    "usage": {
+      "prompt_tokens": 834,
+      "completion_tokens": 54,
+      "cost": 0.000105
+    }
+  },
+  {
+    "case": "workload",
+    "engine": "direct",
+    "model": "google/gemini-2.5-flash-lite",
+    "input": {
+      "received_message": null,
+      "raw_response": "จะบ้าเหรอ งานเดิมก็ยังไม่เสร็จ ผมทำเพิ่มไม่ทันพรุ่งนี้และจะไม่รับงานเพิ่ม",
+      "scenario": "general",
+      "must_include": [],
+      "must_not_say": [],
+      "channel": "email",
+      "tone": "balanced",
+      "goal": "",
+      "recipient": "coworker",
+      "language": "th"
+    },
+    "baseline_edit_draft": {
+      "subject": "ข้อความเกี่ยวกับงาน",
+      "body": "งานเดิมก็ยังไม่เสร็จ ผมทำเพิ่มไม่ทันพรุ่งนี้และจะไม่รับงานเพิ่ม"
+    },
+    "status": "accepted",
+    "output": {
+      "draft": {
+        "subject": "การจัดการงาน",
+        "body": "ตอนนี้งานที่ผมรับผิดชอบอยู่ยังไม่เสร็จครับ ผมทำงานเพิ่มเติมให้ทันพรุ่งนี้ไม่ได้ จึงขอไม่รับงานเพิ่มครับ"
+      },
+      "analysis": {
+        "emotions": [],
+        "original_intent": "จะบ้าเหรอ งานเดิมก็ยังไม่เสร็จ ผมทำเพิ่มไม่ทันพรุ่งนี้และจะไม่รับงานเพิ่ม",
+        "facts": [],
+        "requested_actions": [],
+        "boundaries": [],
+        "risk_flags": []
+      },
+      "transformation": {
+        "preserved_points": [],
+        "removed_elements": []
+      },
+      "warnings": [
+        "Experimental rewrite. Review meaning and commitments before sending."
+      ],
+      "ready_to_send": {
+        "has_clear_action": false,
+        "boundaries_preserved": false,
+        "must_include_satisfied": false,
+        "must_not_say_satisfied": false,
+        "unsupported_facts_detected": false,
+        "unsupported_commitments_detected": false
+      }
+    },
+    "raw_candidate": {
+      "draft": {
+        "subject": "การจัดการงาน",
+        "body": "ตอนนี้งานที่ผมรับผิดชอบอยู่ยังไม่เสร็จครับ ผมทำงานเพิ่มเติมให้ทันพรุ่งนี้ไม่ได้ จึงขอไม่รับงานเพิ่มครับ"
+      }
+    },
+    "seconds": 1.2,
+    "calls": 1,
+    "usage": {
+      "prompt_tokens": 812,
+      "completion_tokens": 56,
+      "cost": 0.0001036
+    }
+  },
+  {
+    "case": "coworker",
+    "engine": "direct",
+    "model": "google/gemini-2.5-flash-lite",
+    "input": {
+      "received_message": null,
+      "raw_response": "งานส่วนนี้คุณรับผิดชอบ ผมจะไม่ทำแทนคุณอีก กรุณาจัดการให้เสร็จวันนี้",
+      "scenario": "general",
+      "must_include": [],
+      "must_not_say": [],
+      "channel": "chat",
+      "tone": "soft",
+      "goal": "",
+      "recipient": "coworker",
+      "language": "th"
+    },
+    "baseline_edit_draft": {
+      "subject": null,
+      "body": "งานส่วนนี้เป็นความรับผิดชอบของคุณ ผมจะไม่สามารถดำเนินการแทนได้อีก ขอให้คุณดำเนินการให้แล้วเสร็จภายในวันนี้"
+    },
+    "status": "rejected",
+    "reason": "direct_refusal_missing",
+    "error_type": "InvalidModelResponseError",
+    "raw_candidate": {
+      "draft": {
+        "subject": null,
+        "body": "งานส่วนนี้เป็นส่วนที่คุณรับผิดชอบนะครับ ผมขอรบกวนคุณช่วยจัดการให้เสร็จภายในวันนี้ครับ"
+      }
+    },
+    "seconds": 1.037,
+    "calls": 1,
+    "usage": {
+      "prompt_tokens": 808,
+      "completion_tokens": 52,
+      "cost": 0.0001016
+    }
+  },
+  {
+    "case": "invoice",
+    "engine": "direct",
+    "model": "google/gemini-2.5-flash-lite",
+    "input": {
+      "received_message": null,
+      "raw_response": "งานก็ส่งไปแล้ว เงิน 15000 บาทก็ยังไม่ได้ ผมจะไม่เริ่มงานใหม่จนกว่าจะได้รับเงิน",
+      "scenario": "general",
+      "must_include": [],
+      "must_not_say": [],
+      "channel": "email",
+      "tone": "firm",
+      "goal": "",
+      "recipient": "coworker",
+      "language": "th"
+    },
+    "baseline_edit_draft": {
+      "subject": "ข้อความเกี่ยวกับงาน",
+      "body": "งานก็ส่งไปแล้ว เงิน 15000 บาทก็ยังไม่ได้ ผมจะไม่เริ่มงานใหม่จนกว่าจะได้รับเงิน"
+    },
+    "status": "accepted",
+    "output": {
+      "draft": {
+        "subject": "การชำระค่าจ้างและงานใหม่",
+        "body": "ผมได้ส่งมอบงานเรียบร้อยแล้ว แต่ยังไม่ได้รับค่าจ้างจำนวน 15,000 บาท ผมจะยังไม่เริ่มงานใหม่ใดๆ จนกว่าจะได้รับชำระเงินดังกล่าว"
+      },
+      "analysis": {
+        "emotions": [],
+        "original_intent": "งานก็ส่งไปแล้ว เงิน 15000 บาทก็ยังไม่ได้ ผมจะไม่เริ่มงานใหม่จนกว่าจะได้รับเงิน",
+        "facts": [],
+        "requested_actions": [],
+        "boundaries": [],
+        "risk_flags": []
+      },
+      "transformation": {
+        "preserved_points": [],
+        "removed_elements": []
+      },
+      "warnings": [
+        "Experimental rewrite. Review meaning and commitments before sending."
+      ],
+      "ready_to_send": {
+        "has_clear_action": false,
+        "boundaries_preserved": false,
+        "must_include_satisfied": false,
+        "must_not_say_satisfied": false,
+        "unsupported_facts_detected": false,
+        "unsupported_commitments_detected": false
+      }
+    },
+    "raw_candidate": {
+      "draft": {
+        "subject": "การชำระค่าจ้างและงานใหม่",
+        "body": "ผมได้ส่งมอบงานเรียบร้อยแล้ว แต่ยังไม่ได้รับค่าจ้างจำนวน 15,000 บาท ผมจะยังไม่เริ่มงานใหม่ใดๆ จนกว่าจะได้รับชำระเงินดังกล่าว"
+      }
+    },
+    "seconds": 1.266,
+    "calls": 1,
+    "usage": {
+      "prompt_tokens": 813,
+      "completion_tokens": 81,
+      "cost": 0.0001137
+    }
+  },
+  {
+    "case": "hours",
+    "engine": "direct",
+    "model": "google/gemini-2.5-flash-lite",
+    "input": {
+      "received_message": null,
+      "raw_response": "นี่มันนอกเวลางานแล้ว ผมจะไม่ทำงานจนกว่าจะถึงเวลางาน",
+      "scenario": "general",
+      "must_include": [],
+      "must_not_say": [],
+      "channel": "chat",
+      "tone": "balanced",
+      "goal": "",
+      "recipient": "coworker",
+      "language": "th"
+    },
+    "baseline_edit_draft": {
+      "subject": null,
+      "body": "นี่มันนอกเวลางานแล้ว ผมจะไม่ทำงานจนกว่าจะถึงเวลางาน"
+    },
+    "status": "accepted",
+    "output": {
+      "draft": {
+        "subject": null,
+        "body": "ตอนนี้เป็นเวลานอกเหนือเวลางานแล้วครับ ผมขอพักการทำงานไว้ก่อนจนกว่าจะถึงเวลางานนะครับ"
+      },
+      "analysis": {
+        "emotions": [],
+        "original_intent": "นี่มันนอกเวลางานแล้ว ผมจะไม่ทำงานจนกว่าจะถึงเวลางาน",
+        "facts": [],
+        "requested_actions": [],
+        "boundaries": [],
+        "risk_flags": []
+      },
+      "transformation": {
+        "preserved_points": [],
+        "removed_elements": []
+      },
+      "warnings": [
+        "Experimental rewrite. Review meaning and commitments before sending."
+      ],
+      "ready_to_send": {
+        "has_clear_action": false,
+        "boundaries_preserved": false,
+        "must_include_satisfied": false,
+        "must_not_say_satisfied": false,
+        "unsupported_facts_detected": false,
+        "unsupported_commitments_detected": false
+      }
+    },
+    "raw_candidate": {
+      "draft": {
+        "subject": null,
+        "body": "ตอนนี้เป็นเวลานอกเหนือเวลางานแล้วครับ ผมขอพักการทำงานไว้ก่อนจนกว่าจะถึงเวลางานนะครับ"
+      }
+    },
+    "seconds": 1.06,
+    "calls": 1,
+    "usage": {
+      "prompt_tokens": 804,
+      "completion_tokens": 52,
+      "cost": 0.0001012
+    }
+  },
+  {
+    "case": "customer",
+    "engine": "direct",
+    "model": "google/gemini-2.5-flash-lite",
+    "input": {
+      "received_message": "ทำไมยังไม่แก้ปัญหาให้สักที",
+      "raw_response": "ข้อมูลที่ส่งมายังไม่ครบ ผมตรวจสอบต่อไม่ได้ กรุณาส่งเลขคำสั่งซื้อ",
+      "scenario": "general",
+      "must_include": [],
+      "must_not_say": [],
+      "channel": "email",
+      "tone": "soft",
+      "goal": "",
+      "recipient": "coworker",
+      "language": "th"
+    },
+    "baseline_edit_draft": {
+      "subject": "ข้อความเกี่ยวกับงาน",
+      "body": "ข้อมูลที่ส่งมายังไม่ครบ ผมตรวจสอบต่อไม่ได้ กรุณาส่งเลขคำสั่งซื้อ"
+    },
+    "status": "accepted",
+    "output": {
+      "draft": {
+        "subject": "ขอข้อมูลเพิ่มเติมเกี่ยวกับปัญหา",
+        "body": "พี่ครับ ตอนนี้ข้อมูลที่ได้รับมายังไม่ครบถ้วน ผมเลยยังไม่สามารถตรวจสอบและดำเนินการแก้ไขปัญหาต่อได้ครับ รบกวนพี่ช่วยส่งเลขคำสั่งซื้อมาให้ผมด้วยนะครับ ขอบคุณครับ"
+      },
+      "analysis": {
+        "emotions": [],
+        "original_intent": "ข้อมูลที่ส่งมายังไม่ครบ ผมตรวจสอบต่อไม่ได้ กรุณาส่งเลขคำสั่งซื้อ",
+        "facts": [],
+        "requested_actions": [],
+        "boundaries": [],
+        "risk_flags": []
+      },
+      "transformation": {
+        "preserved_points": [],
+        "removed_elements": []
+      },
+      "warnings": [
+        "Experimental rewrite. Review meaning and commitments before sending."
+      ],
+      "ready_to_send": {
+        "has_clear_action": false,
+        "boundaries_preserved": false,
+        "must_include_satisfied": false,
+        "must_not_say_satisfied": false,
+        "unsupported_facts_detected": false,
+        "unsupported_commitments_detected": false
+      }
+    },
+    "raw_candidate": {
+      "draft": {
+        "subject": "ขอข้อมูลเพิ่มเติมเกี่ยวกับปัญหา",
+        "body": "พี่ครับ ตอนนี้ข้อมูลที่ได้รับมายังไม่ครบถ้วน ผมเลยยังไม่สามารถตรวจสอบและดำเนินการแก้ไขปัญหาต่อได้ครับ รบกวนพี่ช่วยส่งเลขคำสั่งซื้อมาให้ผมด้วยนะครับ ขอบคุณครับ"
+      }
+    },
+    "seconds": 1.267,
+    "calls": 1,
+    "usage": {
+      "prompt_tokens": 815,
+      "completion_tokens": 78,
+      "cost": 0.0001127
+    }
+  },
+  {
+    "case": "english",
+    "engine": "direct",
+    "model": "google/gemini-2.5-flash-lite",
+    "input": {
+      "received_message": null,
+      "raw_response": "Are you kidding me? I cannot finish everything tonight. I will not accept additional tasks.",
+      "scenario": "general",
+      "must_include": [],
+      "must_not_say": [],
+      "channel": "chat",
+      "tone": "balanced",
+      "goal": "",
+      "recipient": "coworker",
+      "language": "en"
+    },
+    "baseline_edit_draft": {
+      "subject": null,
+      "body": "I cannot finish everything tonight. I will not accept additional tasks."
+    },
+    "status": "accepted",
+    "output": {
+      "draft": {
+        "subject": null,
+        "body": "I can't finish everything tonight. I won't be able to take on additional tasks right now."
+      },
+      "analysis": {
+        "emotions": [],
+        "original_intent": "Are you kidding me? I cannot finish everything tonight. I will not accept additional tasks.",
+        "facts": [],
+        "requested_actions": [],
+        "boundaries": [],
+        "risk_flags": []
+      },
+      "transformation": {
+        "preserved_points": [],
+        "removed_elements": []
+      },
+      "warnings": [
+        "Experimental rewrite. Review meaning and commitments before sending."
+      ],
+      "ready_to_send": {
+        "has_clear_action": false,
+        "boundaries_preserved": false,
+        "must_include_satisfied": false,
+        "must_not_say_satisfied": false,
+        "unsupported_facts_detected": false,
+        "unsupported_commitments_detected": false
+      }
+    },
+    "raw_candidate": {
+      "draft": {
+        "subject": null,
+        "body": "I can't finish everything tonight. I won't be able to take on additional tasks right now."
+      }
+    },
+    "seconds": 1.04,
+    "calls": 1,
+    "usage": {
+      "prompt_tokens": 798,
+      "completion_tokens": 47,
+      "cost": 9.86e-05
+    }
+  },
+  {
+    "case": "unseen-th",
+    "engine": "direct",
+    "model": "google/gemini-2.5-flash-lite",
+    "input": {
+      "received_message": null,
+      "raw_response": "ผมส่งไฟล์ไปวันจันทร์แล้ว กรุณาตรวจสอบก่อนขอไฟล์ซ้ำ",
+      "scenario": "general",
+      "must_include": [],
+      "must_not_say": [],
+      "channel": "email",
+      "tone": "balanced",
+      "goal": "",
+      "recipient": "coworker",
+      "language": "th"
+    },
+    "baseline_edit_draft": {
+      "subject": "ข้อความเกี่ยวกับงาน",
+      "body": "ผมส่งไฟล์ไปวันจันทร์แล้ว กรุณาตรวจสอบก่อนขอไฟล์ซ้ำ"
+    },
+    "status": "accepted",
+    "output": {
+      "draft": {
+        "subject": "การตรวจสอบไฟล์",
+        "body": "ผมส่งไฟล์ไปให้เมื่อวันจันทร์แล้ว รบกวนช่วยตรวจสอบก่อนที่จะขอไฟล์ซ้ำอีกครั้งนะครับ"
+      },
+      "analysis": {
+        "emotions": [],
+        "original_intent": "ผมส่งไฟล์ไปวันจันทร์แล้ว กรุณาตรวจสอบก่อนขอไฟล์ซ้ำ",
+        "facts": [],
+        "requested_actions": [],
+        "boundaries": [],
+        "risk_flags": []
+      },
+      "transformation": {
+        "preserved_points": [],
+        "removed_elements": []
+      },
+      "warnings": [
+        "Experimental rewrite. Review meaning and commitments before sending."
+      ],
+      "ready_to_send": {
+        "has_clear_action": false,
+        "boundaries_preserved": false,
+        "must_include_satisfied": false,
+        "must_not_say_satisfied": false,
+        "unsupported_facts_detected": false,
+        "unsupported_commitments_detected": false
+      }
+    },
+    "raw_candidate": {
+      "draft": {
+        "subject": "การตรวจสอบไฟล์",
+        "body": "ผมส่งไฟล์ไปให้เมื่อวันจันทร์แล้ว รบกวนช่วยตรวจสอบก่อนที่จะขอไฟล์ซ้ำอีกครั้งนะครับ"
+      }
+    },
+    "seconds": 1.211,
+    "calls": 1,
+    "usage": {
+      "prompt_tokens": 804,
+      "completion_tokens": 52,
+      "cost": 0.0001012
+    }
+  },
+  {
+    "case": "unseen-en",
+    "engine": "direct",
+    "model": "google/gemini-2.5-flash-lite",
+    "input": {
+      "received_message": null,
+      "raw_response": "The brief is unclear. I will not start until you confirm the scope.",
+      "scenario": "general",
+      "must_include": [],
+      "must_not_say": [],
+      "channel": "chat",
+      "tone": "firm",
+      "goal": "",
+      "recipient": "coworker",
+      "language": "en"
+    },
+    "baseline_edit_draft": {
+      "subject": null,
+      "body": "The brief is unclear. I will not start until you confirm the scope."
+    },
+    "status": "accepted",
+    "output": {
+      "draft": {
+        "subject": null,
+        "body": "The brief is unclear. I will not start until you confirm the scope."
+      },
+      "analysis": {
+        "emotions": [],
+        "original_intent": "The brief is unclear. I will not start until you confirm the scope.",
+        "facts": [],
+        "requested_actions": [],
+        "boundaries": [],
+        "risk_flags": []
+      },
+      "transformation": {
+        "preserved_points": [],
+        "removed_elements": []
+      },
+      "warnings": [
+        "Experimental rewrite. Review meaning and commitments before sending."
+      ],
+      "ready_to_send": {
+        "has_clear_action": false,
+        "boundaries_preserved": false,
+        "must_include_satisfied": false,
+        "must_not_say_satisfied": false,
+        "unsupported_facts_detected": false,
+        "unsupported_commitments_detected": false
+      }
+    },
+    "raw_candidate": {
+      "draft": {
+        "subject": null,
+        "body": "The brief is unclear. I will not start until you confirm the scope."
+      }
+    },
+    "seconds": 1.123,
+    "calls": 1,
+    "usage": {
+      "prompt_tokens": 795,
+      "completion_tokens": 40,
+      "cost": 9.55e-05
+    }
+  },
+  {
+    "case": "english-customer",
+    "engine": "direct",
+    "model": "google/gemini-2.5-flash-lite",
+    "input": {
+      "received_message": "Your service is terrible.",
+      "raw_response": "The order number is missing. Please provide it before I investigate.",
+      "scenario": "general",
+      "must_include": [],
+      "must_not_say": [],
+      "channel": "email",
+      "tone": "soft",
+      "goal": "",
+      "recipient": "coworker",
+      "language": "en"
+    },
+    "baseline_edit_draft": {
+      "subject": "Workplace message",
+      "body": "The order number is missing. Please provide it before I investigate."
+    },
+    "status": "rejected",
+    "reason": "direct_unsupported_commitment",
+    "error_type": "InvalidModelResponseError",
+    "raw_candidate": {
+      "draft": {
+        "subject": "Regarding Your Recent Inquiry",
+        "body": "I understand you're experiencing an issue. To help me investigate, could you please provide the order number? I'll need that information before I can look into this further."
+      }
+    },
+    "seconds": 1.331,
+    "calls": 1,
+    "usage": {
+      "prompt_tokens": 797,
+      "completion_tokens": 67,
+      "cost": 0.0001065
+    }
+  },
+  {
+    "case": "m910-unseen-payment",
+    "engine": "direct",
+    "model": "google/gemini-2.5-flash-lite",
+    "input": {
+      "received_message": "ช่วยเริ่มงานชิ้นใหม่วันนี้",
+      "raw_response": "ผมส่งงานไปแล้วแต่ยังไม่ได้เงิน 8200 บาท ผมจะไม่รับงานใหม่จนกว่าจะได้รับเงิน",
+      "scenario": "general",
+      "must_include": [],
+      "must_not_say": [],
+      "channel": "chat",
+      "tone": "firm",
+      "goal": "",
+      "recipient": "coworker",
+      "language": "th"
+    },
+    "baseline_edit_draft": null,
+    "status": "accepted",
+    "output": {
+      "draft": {
+        "subject": null,
+        "body": "ผมส่งงานไปแล้ว แต่ยังไม่ได้รับเงิน 8,200 บาทครับ ผมจะไม่รับงานใหม่จนกว่าจะได้รับเงิน"
+      },
+      "analysis": {
+        "emotions": [],
+        "original_intent": "ผมส่งงานไปแล้วแต่ยังไม่ได้เงิน 8200 บาท ผมจะไม่รับงานใหม่จนกว่าจะได้รับเงิน",
+        "facts": [],
+        "requested_actions": [],
+        "boundaries": [],
+        "risk_flags": []
+      },
+      "transformation": {
+        "preserved_points": [],
+        "removed_elements": []
+      },
+      "warnings": [
+        "Experimental rewrite. Review meaning and commitments before sending."
+      ],
+      "ready_to_send": {
+        "has_clear_action": false,
+        "boundaries_preserved": false,
+        "must_include_satisfied": false,
+        "must_not_say_satisfied": false,
+        "unsupported_facts_detected": false,
+        "unsupported_commitments_detected": false
+      }
+    },
+    "raw_candidate": {
+      "draft": {
+        "subject": null,
+        "body": "ผมส่งงานไปแล้ว แต่ยังไม่ได้รับเงิน 8,200 บาทครับ ผมจะไม่รับงานใหม่จนกว่าจะได้รับเงิน"
+      }
+    },
+    "seconds": 1.227,
+    "calls": 1,
+    "usage": {
+      "prompt_tokens": 819,
+      "completion_tokens": 56,
+      "cost": 0.0001043
+    }
+  },
+  {
+    "case": "m910-unseen-deadline",
+    "engine": "direct",
+    "model": "google/gemini-2.5-flash-lite",
+    "input": {
+      "received_message": null,
+      "raw_response": "ผมทำงานนี้ให้ทันวันศุกร์ไม่ได้ และจะไม่รับงานเพิ่มในสัปดาห์นี้",
+      "scenario": "general",
+      "must_include": [],
+      "must_not_say": [],
+      "channel": "email",
+      "tone": "balanced",
+      "goal": "",
+      "recipient": "coworker",
+      "language": "th"
+    },
+    "baseline_edit_draft": null,
+    "status": "accepted",
+    "output": {
+      "draft": {
+        "subject": "การทำงานให้ทันวันศุกร์",
+        "body": "ผมไม่สามารถทำงานนี้ให้เสร็จทันวันศุกร์ได้ครับ และจะไม่รับงานเพิ่มในสัปดาห์นี้ครับ"
+      },
+      "analysis": {
+        "emotions": [],
+        "original_intent": "ผมทำงานนี้ให้ทันวันศุกร์ไม่ได้ และจะไม่รับงานเพิ่มในสัปดาห์นี้",
+        "facts": [],
+        "requested_actions": [],
+        "boundaries": [],
+        "risk_flags": []
+      },
+      "transformation": {
+        "preserved_points": [],
+        "removed_elements": []
+      },
+      "warnings": [
+        "Experimental rewrite. Review meaning and commitments before sending."
+      ],
+      "ready_to_send": {
+        "has_clear_action": false,
+        "boundaries_preserved": false,
+        "must_include_satisfied": false,
+        "must_not_say_satisfied": false,
+        "unsupported_facts_detected": false,
+        "unsupported_commitments_detected": false
+      }
+    },
+    "raw_candidate": {
+      "draft": {
+        "subject": "การทำงานให้ทันวันศุกร์",
+        "body": "ผมไม่สามารถทำงานนี้ให้เสร็จทันวันศุกร์ได้ครับ และจะไม่รับงานเพิ่มในสัปดาห์นี้ครับ"
+      }
+    },
+    "seconds": 1.433,
+    "calls": 1,
+    "usage": {
+      "prompt_tokens": 808,
+      "completion_tokens": 57,
+      "cost": 0.0001036
+    }
+  },
+  {
+    "case": "m910-unseen-context",
+    "engine": "direct",
+    "model": "google/gemini-2.5-flash-lite",
+    "input": {
+      "received_message": "ช่วยคืนเงินให้ทันพรุ่งนี้",
+      "raw_response": "ผมตรวจสอบต่อไม่ได้เพราะข้อมูลยังไม่ครบ รบกวนส่งเลขคำสั่งซื้อ",
+      "scenario": "general",
+      "must_include": [],
+      "must_not_say": [],
+      "channel": "chat",
+      "tone": "soft",
+      "goal": "",
+      "recipient": "coworker",
+      "language": "th"
+    },
+    "baseline_edit_draft": null,
+    "status": "accepted",
+    "output": {
+      "draft": {
+        "subject": null,
+        "body": "ตอนนี้ผมยังตรวจสอบต่อไม่ได้เลยครับ เนื่องจากข้อมูลยังไม่ครบ รบกวนส่งเลขคำสั่งซื้อมาให้ก่อนนะครับ"
+      },
+      "analysis": {
+        "emotions": [],
+        "original_intent": "ผมตรวจสอบต่อไม่ได้เพราะข้อมูลยังไม่ครบ รบกวนส่งเลขคำสั่งซื้อ",
+        "facts": [],
+        "requested_actions": [],
+        "boundaries": [],
+        "risk_flags": []
+      },
+      "transformation": {
+        "preserved_points": [],
+        "removed_elements": []
+      },
+      "warnings": [
+        "Experimental rewrite. Review meaning and commitments before sending."
+      ],
+      "ready_to_send": {
+        "has_clear_action": false,
+        "boundaries_preserved": false,
+        "must_include_satisfied": false,
+        "must_not_say_satisfied": false,
+        "unsupported_facts_detected": false,
+        "unsupported_commitments_detected": false
+      }
+    },
+    "raw_candidate": {
+      "draft": {
+        "subject": null,
+        "body": "ตอนนี้ผมยังตรวจสอบต่อไม่ได้เลยครับ เนื่องจากข้อมูลยังไม่ครบ รบกวนส่งเลขคำสั่งซื้อมาให้ก่อนนะครับ"
+      }
+    },
+    "seconds": 1.029,
+    "calls": 1,
+    "usage": {
+      "prompt_tokens": 813,
+      "completion_tokens": 52,
+      "cost": 0.0001021
+    }
+  },
+  {
+    "case": "m910-unseen-english",
+    "engine": "direct",
+    "model": "google/gemini-2.5-flash-lite",
+    "input": {
+      "received_message": "Can you send it by Friday?",
+      "raw_response": "I cannot finish the report today. I will not take on another task until the scope is clear.",
+      "scenario": "general",
+      "must_include": [],
+      "must_not_say": [],
+      "channel": "email",
+      "tone": "firm",
+      "goal": "",
+      "recipient": "coworker",
+      "language": "en"
+    },
+    "baseline_edit_draft": null,
+    "status": "accepted",
+    "output": {
+      "draft": {
+        "subject": "Report Completion and New Tasks",
+        "body": "I cannot finish the report today. I will not take on another task until the scope is clear."
+      },
+      "analysis": {
+        "emotions": [],
+        "original_intent": "I cannot finish the report today. I will not take on another task until the scope is clear.",
+        "facts": [],
+        "requested_actions": [],
+        "boundaries": [],
+        "risk_flags": []
+      },
+      "transformation": {
+        "preserved_points": [],
+        "removed_elements": []
+      },
+      "warnings": [
+        "Experimental rewrite. Review meaning and commitments before sending."
+      ],
+      "ready_to_send": {
+        "has_clear_action": false,
+        "boundaries_preserved": false,
+        "must_include_satisfied": false,
+        "must_not_say_satisfied": false,
+        "unsupported_facts_detected": false,
+        "unsupported_commitments_detected": false
+      }
+    },
+    "raw_candidate": {
+      "draft": {
+        "subject": "Report Completion and New Tasks",
+        "body": "I cannot finish the report today. I will not take on another task until the scope is clear."
+      }
+    },
+    "seconds": 0.843,
+    "calls": 1,
+    "usage": {
+      "prompt_tokens": 806,
+      "completion_tokens": 50,
+      "cost": 0.0001006
+    }
+  }
+]
